@@ -37,14 +37,14 @@ def installer():
             paquets.install_from_path(p.download())
 
 def langue_de(o):
-    l = (o.get('langue') or '').lower()[:2]
-    if l in LANGUES or l == 'fr':
-        return l
+    """Langue détectée sur le texte lui-même (la langue déclarée par les sites est parfois fausse)."""
+    texte = f"{o.get('intitule', '')}. {str(o.get('description', ''))[:800]}"
     try:
-        from langdetect import detect
-        l = detect(f"{o.get('intitule', '')}. {str(o.get('description', ''))[:600]}")[:2]
+        from langdetect import detect, DetectorFactory
+        DetectorFactory.seed = 0
+        l = detect(texte)[:2]
     except Exception:
-        l = 'en'
+        l = (o.get('langue') or 'en').lower()[:2]
     return l if l in LANGUES or l == 'fr' else 'en'
 
 def couper(texte):
@@ -77,6 +77,13 @@ def main():
     offres = j.get('offres', [])
     etat = j.setdefault('etat', {})
     rapport = etat.setdefault('Traduction', {'offres': 0, 'detail': []})
+    # À traduire : les annonces sans traduction, et celles traduites depuis une langue mal identifiée
+    for o in offres:
+        if o.get('intituleFr') and 'langueTrad' not in o:
+            if langue_de(o) != ((o.get('langue') or 'en')[:2] if (o.get('langue') or 'en')[:2] in LANGUES else 'en'):
+                o.pop('intituleFr', None); o.pop('descriptionFr', None)
+            else:
+                o['langueTrad'] = langue_de(o)
     a_faire = [o for o in offres if not o.get('intituleFr') and (o.get('langue') or '')[:2] != 'fr' and not o.get('exemple')]
     a_faire.sort(key=lambda o: (o.get('typeContrat') != 'STAGE', ''.join(chr(255 - ord(c)) for c in (o.get('dateCreation') or ''))))
     if essai:
@@ -97,6 +104,7 @@ def main():
             continue
         try:
             o['intituleFr'] = propre(trad.translate(o.get('intitule', ''), src, 'fr'))
+            o['langueTrad'] = src
             desc, coupee = couper(str(o.get('description') or ''))
             fr = traduire_texte(desc, src)
             if coupee:

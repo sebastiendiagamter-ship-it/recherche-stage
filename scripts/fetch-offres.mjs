@@ -337,7 +337,7 @@ function reprendreTraductions(offres, ancien) {
   let reprises = 0;
   for (const o of offres) {
     const a = deja.get(o.id);
-    if (a && a.intitule === o.intitule) { o.intituleFr = a.intituleFr; o.descriptionFr = a.descriptionFr; reprises++; }
+    if (a && a.intitule === o.intitule) { o.intituleFr = a.intituleFr; o.descriptionFr = a.descriptionFr; if (a.langueTrad) o.langueTrad = a.langueTrad; reprises++; }
   }
   etat.Traduction = { offres: 0, detail: [`${reprises} traductions reprises de la veille`] };
 }
