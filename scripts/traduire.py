@@ -16,7 +16,7 @@ FICHIER = RACINE / 'data' / 'offres.json'
 config = json.loads((RACINE / 'config.json').read_text(encoding='utf-8'))
 MINUTES = float(config.get('traductionMinutes', 25))
 LONGUEUR = int(config.get('traductionLongueur', 2500))
-VERSION = 2  # à augmenter quand le traducteur change : les annonces déjà traduites seront refaites
+VERSION = 3  # à augmenter quand le traducteur change : les annonces déjà traduites seront refaites
 # Langues d'origine prises en charge (pivot par l'anglais) ; un modèle absent de l'index Argos est simplement ignoré
 LANGUES = ['en', 'es', 'it', 'el', 'pt', 'de', 'nl', 'pl', 'sv', 'da', 'fi', 'cs', 'sk', 'hu', 'ro', 'bg', 'et', 'lv', 'lt', 'sl', 'hr', 'nb']
 
@@ -52,8 +52,18 @@ def langue_de(o):
 
 GENRE = re.compile(r'\s*\((?:[mwfdhx]\s*/\s*){2,3}[mwfdhx]?\*?\)|\s*\b[mwfd]/[mwfd]/[mwfdx]\b', re.I)
 
+# Mots de stage que le traducteur comprend mal dans les titres : remplacés avant traduction
+GLOSSAIRE = [
+    (r'pr[aá]cticas remuneradas', 'paid internship'), (r'\ben pr[aá]cticas\b', 'intern'), (r'\bpr[aá]cticas\b', 'internship'),
+    (r'meewerkstage', 'internship'), (r'\bstagiair(e)?\b', 'intern'), (r'praktikant(in)?', 'intern'), (r'praktikum', 'internship'),
+    (r'werkstudent(in)?', 'student assistant'), (r'πρακτική άσκηση', 'internship'), (r'\btirocinio\b', 'internship'), (r'\bstagista\b', 'intern'),
+    (r'est[aá]gio', 'internship'),
+]
+
 def titre_propre(t):
     t = GENRE.sub('', t or '').strip()
+    for motif, remplacement in GLOSSAIRE:
+        t = re.sub(motif, remplacement, t, flags=re.I)
     lettres = [c for c in t if c.isalpha()]
     if lettres and sum(c.isupper() for c in lettres) / len(lettres) > 0.8:
         t = t.lower()  # « PERIODISTAS » est mal compris en majuscules
@@ -82,6 +92,7 @@ def traduire_texte(texte, src):
 def propre(t):
     """Petites retouches typographiques (« l ' enquête » -> « l'enquête »)."""
     t = re.sub(r"\b([lLdDjJnNsScCmMtT]|qu|Qu|jusqu|lorsqu|puisqu) ?['’] ", r"\1'", t)
+    t = re.sub(r'\bInternation\b', 'Stage', t)
     return re.sub(r"\s+([,.])", r"\1", t).strip()
 
 def main():
