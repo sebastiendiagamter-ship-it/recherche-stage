@@ -1,64 +1,47 @@
 {
- "genere": "2026-12-10T06:41:25.290Z",
+ "genere": "2026-12-10T06:47:06.877Z",
  "sources": [
-  "EURES"
+  "EURES (annonces de la veille)"
  ],
  "etat": {
   "EURES Malte": {
-   "offres": 70,
+   "offres": 124,
    "detail": [
     "0 stages",
-    "70 jobs d'été ou contrats courts"
+    "124 jobs d'été ou contrats courts"
    ]
   },
   "EURES Grèce": {
-   "offres": 0,
+   "offres": 25,
    "detail": [
     "0 stages",
-    "0 jobs d'été ou contrats courts"
+    "25 jobs d'été ou contrats courts"
    ]
   },
   "EURES Espagne": {
-   "offres": 67,
+   "offres": 119,
    "detail": [
     "2 stages",
-    "65 jobs d'été ou contrats courts"
+    "117 jobs d'été ou contrats courts"
    ]
   },
   "EURES Chypre": {
-   "offres": 0,
+   "offres": 23,
    "detail": [
     "0 stages",
-    "0 jobs d'été ou contrats courts"
+    "23 jobs d'été ou contrats courts"
    ]
   },
   "EURES Irlande": {
-   "offres": 0,
+   "offres": 19,
    "detail": [
     "0 stages",
-    "0 jobs d'été ou contrats courts"
+    "19 jobs d'été ou contrats courts"
    ]
   },
-  "EURES Portugal": {
-   "offres": 3,
-   "detail": [
-    "0 stages",
-    "3 jobs d'été ou contrats courts"
-   ]
-  },
-  "EURES Croatie": {
-   "offres": 9,
-   "detail": [
-    "0 stages",
-    "9 jobs d'été ou contrats courts"
-   ]
-  },
-  "EURES Italie": {
-   "offres": 58,
-   "detail": [
-    "46 stages",
-    "12 jobs d'été ou contrats courts"
-   ]
+  "EURES": {
+   "erreur": "EURES 400 : {\"errorType\":\"RESOURCE_UNAVAILABLE\"}",
+   "repris": 207
   },
   "Exclusions": {
    "detail": [
