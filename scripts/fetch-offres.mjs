@@ -26,6 +26,8 @@ const joursMax = Number(config.publieeDepuis || 45);
 const pagesStages = Number(config.pagesStages || 3);
 const pagesEte = Number(config.pagesEte || 2);
 const maxDetails = Number(config.maxDetails || 450);
+// Jobs d'été et contrats courts : désactivés par défaut (Charlotte cherche un vrai stage)
+const jobsEte = config.jobsEte === true;
 
 /* ---------- Lieux : régions (NUTS 2) et pays, pour placer les annonces sur la carte ---------- */
 const PAYS = {
@@ -140,7 +142,7 @@ async function eures() {
       await sleep(800);
     }
     // 2. Jobs d'été et contrats courts dans les domaines choisis (à proposer en stage)
-    for (const m of motsCles) {
+    for (const m of jobsEte ? motsCles : []) {
       if (echecs >= 3) break; // pays indisponible aujourd'hui : inutile d'insister
       const mots = motsSignificatifs(m);
       if (!mots.length) continue;
@@ -163,7 +165,7 @@ async function eures() {
       await sleep(1000);
     }
     if (echecs && echecs >= essais / 2) paysEnPanne.add(p.code);
-    etat[`EURES ${p.nom || p.code}`] = { offres: nStages + nEte, detail: [`${nStages} stages`, `${nEte} jobs d'été ou contrats courts`, ...(echecs ? [`${echecs} recherche${echecs > 1 ? 's' : ''} ratée${echecs > 1 ? 's' : ''} sur ${essais}`] : [])] };
+    etat[`EURES ${p.nom || p.code}`] = { offres: nStages + nEte, detail: [`${nStages} stages`, ...(jobsEte ? [`${nEte} jobs d'été ou contrats courts`] : []), ...(echecs ? [`${echecs} recherche${echecs > 1 ? 's' : ''} ratée${echecs > 1 ? 's' : ''} sur ${essais}`] : [])] };
     console.log(`EURES ${p.nom || p.code} : ${nStages} stages, ${nEte} jobs d'été`);
   }
   // Détail de chaque annonce (texte complet, lien de candidature, ville)
@@ -239,7 +241,7 @@ const TROP_HAUT = /\b(senior|manager|director|head|lead|chief|supervisor|princip
 const DEBUTANT = /\b(junior|assistant|agent|associate|representative|coordinator|host|hostess|receptionist|ambassador|seasonal|summer|trainee|intern)\b/i;
 async function workable() {
   const out = new Map();
-  const requetes = ['intern', 'internship', 'trainee', ...motsCles];
+  const requetes = ['intern', 'internship', 'trainee', ...(jobsEte ? motsCles : [])];
   for (const p of pays) {
     const nomPays = NOMS_ANGLAIS[p.code] || p.nomAnglais;
     if (!nomPays) continue;

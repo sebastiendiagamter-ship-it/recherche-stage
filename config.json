@@ -1,5 +1,5 @@
 {
-  "_aide": "Recherche du matin. pays : pays fouillés sur EURES (code à 2 lettres). motsCles : domaines recherchés, en anglais surtout (les annonces sont souvent en anglais) ; l'appli en ajoute après l'étude du CV. publieeDepuis : âge maximum des annonces en jours. Les stages (type « internship ») sont tous gardés s'ils touchent un domaine ; les jobs d'été doivent avoir le domaine dans leur intitulé.",
+  "_aide": "Recherche du matin. pays : pays fouillés sur EURES (code à 2 lettres). motsCles : domaines recherchés, en anglais surtout (les annonces sont souvent en anglais) ; l'appli en ajoute après l'étude du CV. publieeDepuis : âge maximum des annonces en jours. Les stages (type « internship ») sont tous gardés s'ils touchent un domaine ; les jobs d'été doivent avoir le domaine dans leur intitulé. jobsEte : true pour récupérer aussi les jobs d'été et contrats courts (à proposer en stage) ; false = vrais stages seulement.",
   "periode": {
     "debut": "2027-06-08",
     "fin": "2027-08-22"
@@ -67,5 +67,6 @@
     "sites": []
   },
   "traductionMinutes": 45,
-  "traductionLongueur": 2500
+  "traductionLongueur": 2500,
+  "jobsEte": false
 }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mon stage d'été</title>
 <meta name="theme-color" content="#0E5E6F">
-<meta name="version-appli" content="20261210-070903">
+<meta name="version-appli" content="20261210-075947">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -625,7 +625,9 @@ function scorer(o) {
   if ((Date.now() - new Date(o.dateCreation)) / 864e5 < 3) s += 5;
   return Math.max(0, Math.min(100, Math.round(s)));
 }
-const dansZone = (o) => !o.pays || !(S.zone.pays || []).length || S.zone.pays.includes(o.pays);
+// Vrais stages seulement, sauf si « Afficher aussi les jobs d'été » est coché (les offres ajoutées à la main restent visibles)
+const typeVisible = (o) => o.manuel || o.typeContrat === 'STAGE' || !!S.profil.voirJobs;
+const dansZone = (o) => typeVisible(o) && (!o.pays || !(S.zone.pays || []).length || S.zone.pays.includes(o.pays));
 const etatOffre = (id) => S.offres[id]?.etat || '';
 const candidaturesActives = () => S.candidatures.filter((c) => !c.supprime);
 const candPourOffre = (id) => candidaturesActives().find((c) => c.offreId === id);
@@ -843,7 +845,7 @@ function vueOffres() {
   $('#vue').innerHTML = `
     <div class="accueil">
       <div><h1>Bonjour ${esc(S.profil.prenom || '')}</h1>
-        <div class="phrase">${cpt.nouvelles ? `${cpt.nouvelles} nouvelle${cpt.nouvelles > 1 ? 's' : ''} annonce${cpt.nouvelles > 1 ? 's' : ''} pour toi${procheN ? `, dont ${procheN} stage${procheN > 1 ? 's' : ''}` : ''}` : cpt.atrier ? `${cpt.atrier} annonce${cpt.atrier > 1 ? 's' : ''} à regarder` : 'Tout est trié, bravo'}</div>
+        <div class="phrase">${cpt.nouvelles ? (S.profil.voirJobs ? `${cpt.nouvelles} nouvelle${cpt.nouvelles > 1 ? 's' : ''} annonce${cpt.nouvelles > 1 ? 's' : ''} pour toi${procheN ? `, dont ${procheN} stage${procheN > 1 ? 's' : ''}` : ''}` : `${cpt.nouvelles} nouveau${cpt.nouvelles > 1 ? 'x' : ''} stage${cpt.nouvelles > 1 ? 's' : ''} pour toi`) : cpt.atrier ? `${cpt.atrier} ${S.profil.voirJobs ? 'annonce' : 'stage'}${cpt.atrier > 1 ? 's' : ''} à regarder` : 'Tout est trié, bravo'}</div>
         <div class="sous" style="margin-top:2px">${esc(majTxt)}${auto ? ' · <a href="#reglages">détail des sources</a>' : ''} · ${esc(textePays())}${horsZone ? ` · ${horsZone} dans d'autres pays` : ''}</div></div>
       <div class="accueil-droite">${graphCandidaturesHTML()}<button class="btn pri" data-act="ajouter">＋ Ajouter une offre</button></div>
     </div>
@@ -1941,6 +1943,8 @@ function vueReglages() {
       <p class="hint">Séparés par des virgules, plutôt en anglais (les annonces le sont souvent). Servent à classer les offres par pertinence.</p>
       <label>Mots à exclure</label><input data-p="exclure" value="${esc(p.exclure)}" placeholder="ex. chef, cleaner, night">
       <p class="hint">Les offres dont l'intitulé contient un de ces mots sont masquées.</p>
+      <div class="cases" style="margin-top:10px"><label><input type="checkbox" id="voirJobs" ${p.voirJobs ? 'checked' : ''}> Afficher aussi les jobs d’été et contrats courts (à proposer en stage)</label></div>
+      <p class="hint">Décoché : seuls les vrais stages s’affichent. Pour que le robot recherche aussi ces jobs chaque matin, mettre <code>"jobsEte": true</code> dans <code>config.json</code>.</p>
       <label>Types d'annonces préférés</label>
       <div class="cases">${Object.entries(CONTRATS).map(([k, v]) => `<label><input type="checkbox" data-contrat="${k}" ${p.contrats.includes(k) ? 'checked' : ''}> ${v}</label>`).join('')}</div>
       <label>Temps de travail</label>
@@ -1987,6 +1991,7 @@ function vueReglages() {
   document.querySelectorAll('[data-contrat]').forEach((el) => el.addEventListener('change', () => { S.profil.contrats = [...document.querySelectorAll('[data-contrat]:checked')].map((x) => x.dataset.contrat); enregistrer({ reglages: true }); }));
   $('#objectif').addEventListener('change', (e) => { S.objectif = Math.max(1, +e.target.value || 5); enregistrer({ reglages: true }); });
   $('#relanceJours').addEventListener('change', (e) => { S.relanceJours = Math.max(2, +e.target.value || 7); enregistrer({ reglages: true }); });
+  $('#voirJobs').addEventListener('change', (e) => { S.profil.voirJobs = e.target.checked; enregistrer({ reglages: true }); majNbZone(); });
   document.querySelectorAll('[data-pays]').forEach((el) => el.addEventListener('change', () => { S.zone.pays = [...document.querySelectorAll('[data-pays]:checked')].map((x) => x.dataset.pays); el.closest('label').classList.toggle('on', el.checked); enregistrer({ reglages: true }); majNbZone(); }));
   for (const k of ['ghJeton', 'phrase', 'claudeCle', 'claudeModele']) $('#' + k).addEventListener('change', (e) => { D[k] = e.target.value.trim(); if (k === 'ghJeton' || k === 'phrase') D.gistId = ''; enregistrerAppareil(); if (k === 'ghJeton' && $('#carteSources')) $('#carteSources').outerHTML = carteSourcesHTML(); });
   $('#fichierImport').addEventListener('change', importer);
