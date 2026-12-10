@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon stage d'été</title>
+<meta name="theme-color" content="#0E5E6F">
+<meta name="version-appli" content="20261210-063230">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Stage">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{
+  /* Style « Lagon et corail » (distinct de l'appli de Claire) */
+  --bg:#F2F6F6; --card:#fff; --ink:#0F2F36; --muted:#5E7378; --line:#DDE7E8;
+  --pri:#0E5E6F; --pri-fonce:#0B4855; --pri-ink:#fff; --pri-soft:#E0EFF1;
+  --or:#E8735A; --or-fonce:#B24A33; --or-soft:#FCE9E3;
+  --ok:#2F7A57; --ok-soft:#E3F2EA; --warn:#A35A14; --warn-soft:#FBEFE2;
+  --bad:#B3261E; --bad-soft:#FBE9E7; --r:14px;
+  --shadow:0 1px 2px rgba(27,37,64,.05),0 4px 14px rgba(27,37,64,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:16px/1.5 "Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;border:1px solid var(--line);border-radius:14px;padding:9px 11px;background:#fff;width:100%}
+textarea{resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri-soft);border-color:var(--pri)}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+.hint{font-size:13.5px;color:var(--muted);margin:4px 0 0}
+a{color:var(--pri)}
+h1{font-size:26px;font-weight:700;margin:4px 0 2px;letter-spacing:-.015em;color:var(--ink)}
+h2{font-size:18px;font-weight:700;margin:0 0 10px}
+h3{font-size:16.5px;font-weight:700;margin:0;line-height:1.3;letter-spacing:-.005em}
+
+/* Navigation */
+.app{display:flex;min-height:100vh}
+nav.nav{position:fixed;left:0;right:0;bottom:0;z-index:500;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 7px;text-decoration:none;color:var(--muted);font-size:11.5px;font-weight:600;position:relative}
+nav.nav a svg{width:23px;height:23px}
+nav.nav a.on{color:var(--pri)}
+nav.nav .badge{position:absolute;top:4px;left:calc(50% + 7px);background:var(--or);color:#fff;border-radius:9px;font-size:10.5px;padding:0 5px;line-height:16px;min-width:16px;text-align:center}
+nav .marque{display:none}
+main{flex:1;min-width:0;padding:calc(14px + env(safe-area-inset-top)) 14px calc(88px + env(safe-area-inset-bottom));max-width:1180px;margin:0 auto;width:100%}
+@media (min-width:900px){
+  nav.nav{position:sticky;top:0;height:100vh;flex-direction:column;width:224px;border-top:0;border-right:1px solid var(--line);padding:18px 12px;gap:4px}
+  nav .marque{display:block;font-weight:800;font-size:18px;padding:4px 10px 18px;color:var(--pri-fonce)}
+  nav .marque small{display:block;font-weight:500;font-size:12.5px;color:var(--muted)}
+  nav.nav a{flex:none;flex-direction:row;gap:10px;font-size:15px;padding:10px 14px;border-radius:14px}
+  nav.nav a.on{background:var(--pri-soft)}
+  nav.nav a svg{width:20px;height:20px}
+  nav.nav .badge{position:static;margin-left:auto}
+  main{padding:26px 30px 40px}
+}
+
+/* Éléments communs */
+.entete{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sous{color:var(--muted);font-size:14px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:#C9CEDC;background:#FAFBFD}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn.ok{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.btn.bad{color:var(--bad)}
+.btn.mini{padding:6px 14px;font-size:13.5px}
+.btn[disabled]{opacity:.55;cursor:default}
+.carte{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;color:var(--muted)}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.chip .n{opacity:.7;font-weight:500;margin-left:3px}
+.barre{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px;align-items:center}
+.barre input[type=search]{flex:1 1 200px;width:auto}
+.barre select{width:auto;flex:0 0 auto}
+.bandeau{border-radius:16px;padding:10px 13px;font-size:14.5px;margin-bottom:12px}
+.bandeau.info{background:var(--pri-soft);color:var(--pri-fonce)}
+.bandeau.warn{background:var(--warn-soft);color:var(--warn)}
+.vide{text-align:center;color:var(--muted);padding:34px 10px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.tag{font-size:12.5px;background:#EEF0F5;color:#4A5370;border-radius:8px;padding:2px 8px;font-weight:700}
+.tag.pri{background:var(--pri-soft);color:var(--pri)}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.cases-mots{display:flex;flex-wrap:wrap;gap:6px}
+.cases-mots .mot{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+.cases-mots .mot input{width:auto;margin:0;accent-color:var(--ink)}
+.cases-mots .mot:has(input:checked){background:var(--ink);color:#fff;border-color:var(--ink)}
+.cases-mots .mot:has(input:checked) .sous{color:#C9CEDC}
+.dev-src{border-top:1px solid #EEF0F5;padding:8px 0}
+.dev-src summary{cursor:pointer;font-size:14.5px}
+.dev-pre{background:#F6F7FA;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;margin:8px 0 0;max-height:320px;overflow:auto}
+.dev-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.dev-grille div{background:#F6F7FA;border-radius:10px;padding:10px 12px}
+.dev-grille b{display:block;font-size:22px}
+.dev-grille span{font-size:12.5px;color:var(--muted)}
+.dev-table{display:flex;flex-direction:column;font-size:13.5px;max-height:380px;overflow:auto}
+.dev-table>div{display:grid;grid-template-columns:150px 170px 1fr;gap:10px;padding:6px 0;border-top:1px solid #EEF0F5}
+.dev-table span{color:var(--muted)}
+.dev-table em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.dev-ok{color:var(--ok)} .dev-err{color:var(--bad)} .dev-cours{color:var(--or-fonce)}
+@media (max-width:640px){.dev-table>div{grid-template-columns:1fr}}
+.nav a[hidden]{display:none!important}
+  .secret,.secret *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:default}
+.interrupteur{display:flex;gap:10px;align-items:center;font-weight:600}
+.interrupteur input{width:auto}
+.lien-x{border:0;background:none;color:inherit;cursor:pointer;padding:0 0 0 4px;font-size:12px;opacity:.7}
+.tag.src{background:#EEF0F5;color:#4A5370}
+.tag.nouv{background:var(--or-soft);color:var(--or-fonce);font-weight:700}
+.o-nouv{font-size:12px;font-weight:700;color:var(--or-fonce);margin-bottom:3px;display:flex;align-items:center;gap:6px}
+.o-nouv::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--or)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+
+/* Offres */
+.liste{display:grid;gap:10px}
+@media (min-width:1100px){.liste{grid-template-columns:1fr 1fr}}
+.offre{background:var(--card);border-radius:var(--r);box-shadow:none;padding:16px 18px;cursor:pointer;border:1px solid var(--line);transition:border-color .15s,transform .15s}
+.offre:active{transform:scale(.995)}
+.offre:hover{border-color:#C9CEDC}
+.o-av{width:42px;height:42px;border-radius:13px;background:var(--pri-soft);color:var(--pri-fonce);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex:0 0 auto}
+.o-txt{flex:1;min-width:0}
+.o-sal{display:inline-block;margin-top:7px;padding:3px 9px;border-radius:999px;background:var(--or-soft,#F6EFDC);color:var(--or-fonce,#8A6A1F);font-size:13px;font-weight:700}
+.tag.sal{background:var(--or-soft,#F6EFDC);color:var(--or-fonce,#8A6A1F);font-weight:700}
+.o-info{font-size:13.5px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid #EEF0F5}
+.accueil{background:var(--ink);color:#fff;border-radius:18px;padding:20px 22px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.accueil h1{color:#fff;margin:0 0 4px}
+.accueil .phrase{font-size:16px;font-weight:600;color:var(--or)}
+.accueil .sous{color:#AEB5C8;margin-top:6px}
+.accueil .sous a{color:#E2C98A}
+.accueil>div:first-child{flex:1 1 360px;min-width:0}
+.accueil-droite{display:flex;flex-direction:column;align-items:stretch;gap:10px;flex:0 0 320px}
+.g-cand{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px}
+.g-titre{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#AEB5C8;margin-bottom:6px}
+.g-stats{display:flex;gap:6px}
+.g-stat{flex:1;background:transparent;border:1px solid transparent;border-radius:10px;padding:4px 6px;color:#fff;cursor:pointer;text-align:left;font:inherit}
+.g-stat b{display:block;font-size:22px;line-height:1.1}
+.g-stat span{font-size:11.5px;color:#AEB5C8;white-space:nowrap}
+.g-stat.on{background:rgba(201,162,74,.16);border-color:rgba(201,162,74,.5)}
+.g-stat.on b{color:var(--or)}
+.g-barres{position:relative;display:flex;align-items:flex-end;gap:5px;height:78px;margin-top:10px;padding-bottom:16px}
+.g-b{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.g-b i{display:block;width:100%;max-width:22px;max-height:50px;background:rgba(255,255,255,.22);border-radius:4px 4px 1px 1px}
+.g-b.cur i{background:var(--or)}
+.g-b em{font-style:normal;font-size:10px;line-height:12px;color:#AEB5C8}
+.g-b small{position:absolute;bottom:-16px;font-size:9.5px;color:#8C93A8;white-space:nowrap}
+.g-obj{position:absolute;left:0;right:0;border-top:1px dashed rgba(201,162,74,.7)}
+.g-obj span{position:absolute;right:0;top:-14px;font-size:9.5px;color:var(--or)}
+@media (max-width:640px){.accueil-droite{flex:1 1 100%}}
+.accueil .btn.pri{background:var(--or);border-color:var(--or);color:var(--ink)}
+.offre.ecartee{opacity:.6}
+.o-top{display:flex;gap:12px;align-items:flex-start}
+.o-meta{color:var(--muted);font-size:14px;margin-top:2px}
+.score{flex:0 0 auto;text-align:right;line-height:1;color:var(--muted)}
+.score b{display:block;font-size:24px;font-weight:700;color:var(--ink)}
+.score small{font-size:11px}
+.score.haut b{color:var(--or-fonce)}
+
+
+.o-actions{display:flex;gap:8px;margin-top:12px}
+.o-actions .btn{flex:1;justify-content:center}
+.btn.garde{background:var(--or-soft);border-color:#E8D7A8;color:var(--or-fonce)}
+#carteOffres{height:62vh;min-height:360px;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+#carteZone{height:330px;border-radius:12px;overflow:hidden;margin-top:10px}
+
+/* Candidatures */
+.kanban{display:grid;gap:12px}
+@media (min-width:900px){.kanban{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:899px){.col:not(.active){display:none}}
+.col h2{font-size:15px;display:flex;justify-content:space-between;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:4px 2px 8px}
+.cand{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px;margin-bottom:9px;cursor:pointer;border-left:4px solid transparent}
+.cand.relance{border-left-color:var(--warn)}
+.cand.entretien{border-left-color:var(--pri)}
+.cand .o-meta{font-size:13.5px}
+
+/* Bilan */
+.tuiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media (min-width:700px){.tuiles{grid-template-columns:repeat(5,1fr)}}
+.tuile{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:13px}
+.tuile .v{font-size:28px;font-weight:700;line-height:1.1;color:var(--ink)}
+.tuile .l{font-size:13.5px;color:var(--muted)}
+.tuile .d{font-size:12.5px;margin-top:3px;color:var(--muted)}
+.jauge{height:12px;background:#E7EAF2;border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.jauge>div{height:100%;background:var(--or);border-radius:8px;transition:width .4s}
+.histo{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:8px}
+.histo .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.histo .b i{display:block;width:100%;max-width:42px;background:var(--pri);border-radius:5px 5px 2px 2px;min-height:2px}
+.histo .b.cur i{background:var(--ok)}
+.histo .b span{font-size:11.5px;color:var(--muted)}
+.histo .b b{font-size:12px}
+.ligne{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.ligne:first-of-type{border-top:0}
+.deux{display:grid;gap:14px}
+@media (min-width:900px){.deux{grid-template-columns:1fr 1fr}}
+
+/* Réglages */
+.reglages{max-width:760px}
+.recherche summary{cursor:pointer;list-style:none}.recherche summary::-webkit-details-marker{display:none}
+.ligne-rech{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
+.ligne-rech .boutons{display:flex;gap:6px;flex-wrap:wrap}
+.metier{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:15px;background:#FAFBFD;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0;cursor:pointer}
+.metier input{width:auto;margin-top:4px;flex:0 0 auto;accent-color:var(--pri)}
+.cases{display:flex;flex-wrap:wrap;gap:6px 14px}
+.cases label{font-weight:500;display:flex;align-items:center;gap:6px;margin:4px 0;font-size:15px}
+.cases input{width:auto}
+.rangee{display:flex;gap:8px;align-items:center}
+.rangee>*{flex:1}
+.rangee .btn{flex:0 0 auto}
+input[type=range]{padding:0;border:0;accent-color:var(--pri)}
+.rayon{font-weight:800;color:var(--pri)}
+.o-pastilles{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.o-pastilles span{font-size:12px;font-weight:600;background:var(--or-soft);color:var(--or-fonce);border-radius:999px;padding:2px 9px}
+.cases-pays{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}
+.cases-pays label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-weight:600;cursor:pointer;background:#fff}
+.cases-pays label.on{border-color:var(--pri);background:var(--pri-soft)}
+.cases-pays input{width:auto;margin:0}
+.cases-pays label{margin:0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.check:first-of-type{border-top:0}
+.check input{width:auto;margin-top:3px}
+.check.fait span b{text-decoration:line-through;color:var(--muted)}
+.check .sous{font-weight:400}
+.compte-rebours{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 4px}
+.compte-rebours div{background:var(--pri-soft);border-radius:12px;padding:8px 14px}
+.compte-rebours b{display:block;font-size:22px;color:var(--pri)}
+
+/* Fenêtre */
+#voile{position:fixed;inset:0;background:rgba(27,37,64,.45);z-index:1000;display:none;align-items:flex-end;justify-content:center}
+#voile.ouvert{display:flex}
+.fenetre{background:var(--bg);width:100%;max-width:820px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+@media (min-width:900px){#voile{align-items:center}.fenetre{border-radius:18px;max-height:90vh;padding:22px 24px 26px}}
+.f-entete{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px;position:sticky;top:-16px;background:var(--bg);padding:6px 0 8px;z-index:2}
+.f-entete h2{font-size:21px;margin:0;color:var(--ink)}
+.fermer{border:0;background:#E7EAF2;color:var(--ink);border-radius:50%;width:34px;height:34px;font-size:20px;line-height:1;cursor:pointer;flex:0 0 auto}
+.desc{font-size:16px;line-height:1.7;background:#fff;border-radius:18px;padding:20px 24px;max-width:72ch}
+.desc h4{color:var(--or-fonce)}
+.desc mark{background:var(--or-soft);color:var(--or-fonce);border-radius:4px;padding:0 2px}
+.desc h4{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--pri);margin:18px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.desc h4:first-child{margin-top:0}
+.desc p{margin:0 0 10px}
+.desc ul{margin:0 0 12px;padding-left:20px}
+.desc li{margin:3px 0}
+.desc li::marker{color:var(--or)}
+.desc .note{font-size:13.5px;color:var(--muted)}
+.carte .note{font-size:13.5px;color:var(--muted)}
+ul.sources{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.6}
+.statuts{display:flex;gap:6px;flex-wrap:wrap}
+.statuts .chip.on{background:var(--pri);border-color:var(--pri)}
+.grille2{display:grid;gap:0 12px}
+@media (min-width:600px){.grille2{grid-template-columns:1fr 1fr}}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.section{background:#fff;border-radius:18px;padding:14px;margin-top:12px}
+.section h3{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--pri-fonce);color:#fff;padding:11px 18px;border-radius:16px;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;z-index:2000;max-width:92vw;text-align:center}
+#toast.vu{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (min-width:900px){#toast{bottom:28px}}
+#majDispo{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:1500;display:flex;align-items:center;gap:6px;padding:7px 12px 7px 9px;border:0;border-radius:999px;background:var(--pri-fonce,#1B2540);color:#fff;font-family:inherit;font-weight:600;font-size:13px;line-height:1;box-shadow:0 4px 14px rgba(27,37,64,.28);cursor:pointer;animation:majPulse 2.4s ease-in-out infinite}
+#majDispo[hidden]{display:none}
+#majDispo svg{width:16px;height:16px;color:var(--or,#C9A24A)}
+#majDispo::after{content:"";position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:var(--or,#C9A24A);border:2px solid #fff}
+@keyframes majPulse{0%,100%{box-shadow:0 4px 14px rgba(27,37,64,.28)}50%{box-shadow:0 4px 14px rgba(27,37,64,.28),0 0 0 6px rgba(201,162,74,.25)}}
+.sync{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.pastille{width:8px;height:8px;border-radius:50%;background:#c9c6be;display:inline-block}
+.pastille.ok{background:var(--ok)}.pastille.err{background:var(--bad)}.pastille.cours{background:var(--warn)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:t .7s linear infinite}
+@keyframes t{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav">
+    <div class="marque secret" data-act="appuiSecret">Mon stage d'été<small id="syncNav"></small></div>
+    <a href="#offres" data-vue="offres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Offres</span><span class="badge" id="bOffres" hidden></span></a>
+    <a href="#candidatures" data-vue="candidatures"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/></svg><span>Candidatures</span><span class="badge" id="bCand" hidden></span></a>
+    <a href="#bilan" data-vue="bilan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Bilan</span></a>
+    <a href="#dev" data-vue="dev" id="navDev" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/></svg><span>Dév.</span></a>
+    <a href="#reglages" data-vue="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Réglages</span></a>
+  </nav>
+  <main id="vue"></main>
+</div>
+<div id="voile"><div class="fenetre" id="fenetre"></div></div>
+<button id="majDispo" type="button" hidden title="Une nouvelle version de l’appli est en ligne : touche pour l’installer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span>Mise à jour</span></button>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   Mon stage d'été (Charlotte) — appli web (iPhone + PC)
+   Données personnelles : sur l'appareil (localStorage),
+   synchronisées chiffrées via un Gist GitHub privé si activé.
+   ========================================================= */
+
+const CLE_ETAT = 'rechercheStage.v1';
+const CLE_APPAREIL = 'rechercheStage.appareil';
+const FICHIER_GIST = 'recherche-stage-charlotte.json';
+const CENTRE_DEFAUT = { lat: 44.7286, lng: -0.6003, adresse: 'Léognan (centre)' };
+
+const STATUTS = {
+  a_envoyer: 'À envoyer',
+  envoyee: 'Envoyée',
+  entretien: 'Entretien',
+  positive: 'Réponse positive',
+  negative: 'Refus / sans suite',
+};
+const COLONNES = [
+  { id: 'a_envoyer', titre: 'À envoyer', statuts: ['a_envoyer'] },
+  { id: 'envoyee', titre: 'Envoyées', statuts: ['envoyee'] },
+  { id: 'entretien', titre: 'Entretiens', statuts: ['entretien'] },
+  { id: 'terminee', titre: 'Terminées', statuts: ['positive', 'negative'] },
+];
+const CONTRATS = { STAGE: 'Stage', SAI: 'Job d’été / saisonnier', CDD: 'Contrat court', CDI: 'CDI' };
+// Pays proposés (codes EURES). Le robot fouille ceux de config.json ; l'appli filtre sur ceux cochés dans Réglages.
+const PAYS_CONNUS = { mt: 'Malte', gr: 'Grèce', es: 'Espagne', cy: 'Chypre', ie: 'Irlande', pt: 'Portugal', hr: 'Croatie', it: 'Italie' };
+const DRAPEAUX = { mt: '🇲🇹', gr: '🇬🇷', es: '🇪🇸', cy: '🇨🇾', ie: '🇮🇪', pt: '🇵🇹', hr: '🇭🇷', it: '🇮🇹', gb: '🇬🇧', fr: '🇫🇷' };
+const PAYS_COORD = { mt: [35.9, 14.45], gr: [38.5, 23.5], es: [40.2, -3.7], cy: [35.0, 33.2], ie: [53.3, -7.8], pt: [39.6, -8.0], hr: [45.1, 15.5], it: [42.8, 12.5] };
+const paysDispo = () => { const l = { ...PAYS_CONNUS }; for (const p of META?.pays || []) if (p.code) l[p.code] = p.nom || l[p.code] || p.code.toUpperCase(); return l; };
+const nomPays = (c) => paysDispo()[c] || (c ? c.toUpperCase() : '');
+// Période du stage d'été (BUT TC) : 1 à 3 mois entre ces deux dates
+const PERIODE = { debut: '2027-06-08', fin: '2027-08-22' };
+
+/* ---------- Outils ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const maintenant = () => new Date().toISOString();
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const motsListe = (s) => String(s || '').split(/[,;\n]/).map((x) => norm(x.trim())).filter(Boolean);
+const jour = (d) => (d ? new Date(d) : new Date()).toISOString().slice(0, 10);
+const fmtDate = (d, opts = { day: 'numeric', month: 'short' }) => (d ? new Date(d).toLocaleDateString('fr-FR', opts) : '');
+const fmtDateHeure = (d) => (d ? new Date(d).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+function ilya(d) {
+  if (!d) return '';
+  const j = Math.floor((Date.now() - new Date(d)) / 864e5);
+  if (j <= 0) return "aujourd'hui";
+  if (j === 1) return 'hier';
+  if (j < 30) return `il y a ${j} j`;
+  return fmtDate(d);
+}
+function distanceKm(a, b) {
+  const R = 6371, rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+function debutSemaine(d = new Date()) {
+  const x = new Date(d); x.setHours(0, 0, 0, 0);
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  return x;
+}
+let toastT;
+// Mode développeur : cinq appuis rapides sur « Mon stage d'été » (menu, ordinateur) ou sur le titre « Réglages » (iPhone) l’activent ou le désactivent.
+let appuisSecrets = 0, minuteurSecret = null;
+function appuiSecret() {
+  try { window.getSelection().removeAllRanges(); } catch { /* rien à désélectionner */ }
+  clearTimeout(minuteurSecret);
+  appuisSecrets++;
+  if (appuisSecrets >= 5) { appuisSecrets = 0; basculerDev(!D.dev); return; }
+  minuteurSecret = setTimeout(() => { appuisSecrets = 0; }, 3000);
+}
+function basculerDev(actif) {
+  D.dev = actif; enregistrerAppareil();
+  journalDev('info', 'Mode développeur ' + (actif ? 'activé' : 'désactivé'));
+  toast(actif ? 'Mode développeur activé.' : 'Mode développeur masqué.');
+  if (actif) location.hash = '#dev';
+  else if (location.hash === '#dev') location.hash = '#reglages';
+  else rendre();
+}
+
+function toast(msg, ms = 2600) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('vu');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('vu'), ms);
+}
+
+/* ---------- État ---------- */
+function etatVierge() {
+  return {
+    version: 1,
+    maj: new Date(0).toISOString(),
+    majReglages: new Date(0).toISOString(),
+    profil: { prenom: 'Charlotte', motsCles: '', exclure: '', contrats: [], temps: 'tous', cv: '', atouts: '', exclEmployeurs: '', exclContrats: [], exclPartiel: false, exclSites: [] },
+    zone: { ...CENTRE_DEFAUT, rayon: 25, sansLieu: true, pays: [] }, // pays : vide = tous les pays fouillés
+    checklist: {},     // préparation du départ : { [cle]: ISO coché }
+    objectif: 5,
+    relanceJours: 7,
+    offres: {},        // tri : { [idOffre]: { etat: 'gardee'|'ecartee'|'', vue: ISO, m: ISO } }
+    candidatures: [],
+    journal: [],       // { t: 'vue'|'gardee'|'envoi'|'relance'|'entretien', id, d }
+    manuelles: [],     // offres ajoutées à la main (LinkedIn, Indeed…)
+  };
+}
+function charger(cle, defaut) {
+  try { const v = JSON.parse(localStorage.getItem(cle)); return v ? v : defaut(); } catch { return defaut(); }
+}
+let S = charger(CLE_ETAT, etatVierge);
+S = { ...etatVierge(), ...S, profil: { ...etatVierge().profil, ...S.profil }, zone: { ...etatVierge().zone, ...S.zone } };
+let D = charger(CLE_APPAREIL, () => ({ claudeCle: '', claudeModele: 'claude-sonnet-5-5', ghJeton: '', phrase: '', gistId: '', derniereSync: '' }));
+
+function enregistrer({ reglages = false, sync = true } = {}) {
+  S.maj = maintenant();
+  if (reglages) S.majReglages = S.maj;
+  try { localStorage.setItem(CLE_ETAT, JSON.stringify(S)); } catch (e) { toast('Stockage plein : exporte une sauvegarde.'); }
+  if (sync) planifierSync();
+  majBadges();
+}
+const enregistrerAppareil = () => localStorage.setItem(CLE_APPAREIL, JSON.stringify(D));
+
+// Journal technique du mode développeur : actions et erreurs, gardé sur l'appareil (100 dernières lignes)
+const CLE_JDEV = 'rechercheStage.journalDev';
+function journalDev(niveau, msg) {
+  try {
+    const l = JSON.parse(localStorage.getItem(CLE_JDEV) || '[]');
+    l.push({ d: new Date().toISOString(), n: niveau, m: String(msg).slice(0, 400) });
+    localStorage.setItem(CLE_JDEV, JSON.stringify(l.slice(-100)));
+  } catch { /* stockage plein ou indisponible */ }
+}
+window.addEventListener('error', (e) => journalDev('erreur', `${e.message} (${String(e.filename || '').split('/').pop()}:${e.lineno})`));
+window.addEventListener('unhandledrejection', (e) => journalDev('erreur', e.reason?.message || e.reason));
+function noter(t, id, d = maintenant()) {
+  const unique = t !== 'relance';
+  if (unique && S.journal.some((e) => e.t === t && e.id === id)) return;
+  S.journal.push({ t, id, d });
+}
+
+/* ---------- Recherches sur les sites d'emploi (Indeed…) ---------- */
+const COMMUNE_DEFAUT = { nom: 'Léognan', cp: '33850', insee: '33238' };
+async function majCommune(ll) {
+  try {
+    const r = await fetch(`https://geo.api.gouv.fr/communes?lat=${ll.lat}&lon=${ll.lng}&fields=nom,code,codesPostaux&format=json`);
+    const c = (await r.json())[0];
+    if (c) { S.zone.commune = { nom: c.nom, cp: c.codesPostaux?.[0] || '', insee: c.code }; enregistrer({ reglages: true }); }
+  } catch { /* commune inchangée */ }
+}
+const auDessus = (v, liste) => liste.find((x) => x >= v) ?? liste[liste.length - 1];
+function metiersRecherche() {
+  const a = S.profil.analyse;
+  const choisis = a?.metiers?.filter((m) => m.choisi).map((m) => m.intitule).filter(Boolean) || [];
+  if (choisis.length) return choisis.slice(0, 8);
+  return S.profil.motsCles.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 8);
+}
+const INDEED_PAYS = { ie: ['ie.indeed.com/jobs', 'Ireland'], es: ['es.indeed.com/jobs', 'España'], gr: ['gr.indeed.com/jobs', 'Ελλάδα'], pt: ['pt.indeed.com/jobs', 'Portugal'], it: ['it.indeed.com/jobs', 'Italia'] };
+const LINKEDIN_PAYS = { mt: 'Malta', gr: 'Greece', es: 'Spain', cy: 'Cyprus', ie: 'Ireland', pt: 'Portugal', hr: 'Croatia', it: 'Italy' };
+function liensRecherche(q, code = paysChoisis()[0] || 'mt') {
+  const e = encodeURIComponent, l = [];
+  l.push(['LinkedIn', `https://www.linkedin.com/jobs/search/?keywords=${e(q + ' intern')}&location=${e(LINKEDIN_PAYS[code] || nomPays(code))}&f_E=1&sortBy=DD`]);
+  if (INDEED_PAYS[code]) l.push(['Indeed', `https://${INDEED_PAYS[code][0]}?q=${e(q + ' internship')}&l=${e(INDEED_PAYS[code][1])}&sort=date`]);
+  l.push(['Erasmus Intern', 'https://erasmusintern.org/traineeships']);
+  l.push(['Google', `https://www.google.com/search?q=${e(`${q} internship summer 2027 ${LINKEDIN_PAYS[code] || nomPays(code)}`)}`]);
+  return l;
+}
+const paysChoisis = () => ((S.zone.pays || []).length ? S.zone.pays : Object.keys(paysDispo()));
+function textePays() {
+  const l = S.zone.pays || [];
+  if (!l.length) return 'tous les pays';
+  return l.map((c) => `${DRAPEAUX[c] || ''} ${nomPays(c)}`.trim()).join(', ');
+}
+function liensRechercheFrance(q) {
+  const c = S.zone.commune || COMMUNE_DEFAUT, r = S.zone.rayon, e = encodeURIComponent;
+  const dep = (c.cp || c.insee || '33').slice(0, 2);
+  return [
+    ['Indeed', `https://fr.indeed.com/emplois?q=${e(q)}&l=${e(`${c.nom} (${dep})`)}&radius=${auDessus(r, [5, 10, 15, 25, 35, 50, 100])}&sort=date&fromage=14`],
+    ['France Travail', `https://candidat.francetravail.fr/offres/recherche?motsCles=${e(q)}&lieux=${e(c.insee)}&rayon=${Math.min(100, Math.ceil(r / 10) * 10)}&tri=1&offresPartenaires=true`],
+    ['LinkedIn', `https://www.linkedin.com/jobs/search/?keywords=${e(q)}&location=${e(c.nom + ', Nouvelle-Aquitaine, France')}&distance=${auDessus(r / 1.609, [5, 10, 25, 50, 100])}&sortBy=DD&f_TPR=r1209600`],
+    ['Hellowork', `https://www.hellowork.com/fr-fr/emploi/recherche.html?k=${e(q)}&l=${e(c.nom)}`],
+  ];
+}
+function carteRechercheHTML() {
+  const metiers = metiersRecherche().slice(0, 5);
+  const code = filtres.paysRech && paysChoisis().includes(filtres.paysRech) ? filtres.paysRech : paysChoisis()[0];
+  const ligne = (q) => `<div class="ligne-rech"><b>${esc(q)}</b><span class="boutons">${liensRecherche(q, code).map(([n, u], i) => `<a class="btn mini ${i === 0 ? 'pri' : ''}" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('')}</span></div>`;
+  return `<details class="carte recherche"><summary><h2 style="display:inline">🔎 Chercher aussi sur LinkedIn, Indeed, Erasmus Intern</h2></summary>
+    <p class="hint" style="margin-top:6px">Beaucoup de stages à l'étranger ne passent pas par le portail européen. Recherches prêtes pour le pays choisi : <select id="paysRech" style="width:auto;display:inline-block;padding:4px 8px">${paysChoisis().map((c) => `<option value="${esc(c)}" ${c === code ? 'selected' : ''}>${DRAPEAUX[c] || ''} ${esc(nomPays(c))}</option>`).join('')}</select><br>Une offre te plaît ? <b>Partager → Copier le lien</b> (ou copie le texte), puis « ＋ Ajouter une offre » ici.</p>
+    ${(metiers.length ? metiers : ['marketing', 'sales', 'hotel front office']).map((m) => ligne(m)).join('')}
+    <div class="rangee" style="margin-top:8px"><input id="rechLibre" placeholder="Autre recherche (ex. guest relations)"><button class="btn" data-act="rechLibre">LinkedIn</button></div>
+    <div class="section" style="margin-top:12px;background:#faf9f6">
+      <h3 style="font-size:15px">Faire entrer les offres Indeed dans l'appli</h3>
+      <p class="hint" style="margin:2px 0 8px"><b>Sur ordinateur</b> : glisse ce bouton dans ta barre de favoris, une seule fois → <a class="btn mini pri" id="favori" href="#">➕ Ma recherche d'emploi</a><br>Ensuite, sur une offre Indeed, clique dessus : l'offre arrive ici avec le poste, l'entreprise, la ville et <b>le texte complet de l'annonce</b> (idéal pour la lettre).</p>
+      <p class="hint" style="margin:0 0 8px"><b>Sur iPhone</b> : dans l'offre Indeed, Partager → Copier, puis « ＋ Ajouter une offre » ici et colle.</p>
+      <p class="hint" style="margin:0"><b>Pour ne rien rater</b> : sur la page de résultats Indeed, active l'alerte e-mail (« Recevoir de nouvelles offres par e-mail ») : Indeed t'envoie chaque jour les nouvelles offres de cette recherche.</p>
+    </div>
+  </details>`;
+}
+
+/* ---------- Offres ---------- */
+let OFFRES = [], META = null, ERREUR_OFFRES = '';
+let ENTREPRISES = [], META_E = null;
+async function chargerEntreprises() {
+  try {
+    const r = await fetch('data/entreprises.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    META_E = await r.json(); ENTREPRISES = META_E.entreprises || [];
+  } catch { /* pas encore de fichier */ }
+}
+function entreprisesZone() {
+  return ENTREPRISES.map((e) => ({ ...e, dist: e.lat && e.lng ? distanceKm(S.zone, e) : null }))
+    .filter((e) => (e.dist == null ? S.zone.sansLieu : e.dist <= S.zone.rayon))
+    .filter((e) => !candidaturesActives().some((c) => c.offreId === e.id));
+}
+async function chargerOffres() {
+  try {
+    const r = await fetch('data/offres.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    META = j; OFFRES = j.offres || []; ERREUR_OFFRES = '';
+    journalDev('info', `Annonces chargées : ${OFFRES.length} (passage du ${fmtDateHeure(j.genere)})`);
+    reprendreIdsFusionnes();
+    majNouveautes();
+  } catch (e) {
+    ERREUR_OFFRES = "Impossible de lire le fichier des offres (data/offres.json).";
+    journalDev('erreur', 'Lecture de data/offres.json impossible : ' + e.message);
+  }
+}
+// Quand le robot fusionne deux annonces identiques, l'état (gardée, écartée…) et les candidatures
+// posés sur l'ancien identifiant passent sur l'annonce conservée.
+function reprendreIdsFusionnes() {
+  let change = false;
+  for (const o of OFFRES) {
+    for (const a of o.autresIds || []) {
+      if (S.offres[a] && !S.offres[o.id]) { S.offres[o.id] = { ...S.offres[a], m: maintenant() }; change = true; }
+      for (const c of S.candidatures) if (c.offreId === a) { c.offreId = o.id; c.maj = maintenant(); change = true; }
+    }
+  }
+  if (change) enregistrer();
+}
+// Nouvelles annonces : celles apparues depuis un passage du robot vu sur cet appareil.
+// Elles restent « nouvelles » d'un passage à l'autre tant qu'elles ne sont ni gardées ni écartées.
+let NOUVELLES = new Set();
+function majNouveautes() {
+  if (!META?.genere) return;
+  const ids = OFFRES.map((o) => o.id);
+  const presentes = new Set(ids);
+  let liste = (D.idsNouveaux || []).filter((id) => presentes.has(id) && !etatOffre(id));
+  let aEnregistrer = liste.length !== (D.idsNouveaux || []).length;
+  if (D.passeVue !== META.genere) {
+    let arrivees;
+    if (Array.isArray(D.idsConnus)) {
+      const connus = new Set(D.idsConnus);
+      arrivees = ids.filter((id) => !connus.has(id));
+    } else {
+      // Première fois sur cet appareil : on considère comme nouvelles les annonces publiées depuis hier
+      const hier = Date.now() - 36 * 3600e3;
+      arrivees = OFFRES.filter((o) => new Date(o.dateCreation || 0).getTime() >= hier).map((o) => o.id);
+    }
+    arrivees = arrivees.filter((id) => !etatOffre(id));
+    liste = [...new Set([...liste, ...arrivees])];
+    D.idsConnus = ids; D.passeVue = META.genere; aEnregistrer = true;
+    if (arrivees.length) filtres.liste = 'nouvelles';
+  }
+  if (aEnregistrer) { D.idsNouveaux = liste; enregistrerAppareil(); }
+  NOUVELLES = new Set(liste);
+}
+function toutesOffres() {
+  const c = S.zone;
+  const presentes = new Set(OFFRES.map((o) => o.id));
+  // Annonces gardées qui ne sont plus dans le fichier du robot : on les garde, signalées « plus en ligne ? »
+  const disparues = OFFRES.length ? Object.entries(S.offres).filter(([id, x]) => x.etat === 'gardee' && x.copie && !presentes.has(id)).map(([id, x]) => ({ ...x.copie, id, disparue: true })) : [];
+  return [...OFFRES, ...disparues, ...S.manuelles.filter((o) => !o.supprime)].map((o) => {
+    const x = { ...o, dist: null };
+    x.score = scorer(x);
+    return x;
+  });
+}
+// Règles posées en écartant des annonces (fenêtre « Pourquoi écarter ? ») ou dans Réglages
+function estExclue(o) {
+  const p = S.profil;
+  const emp = motsListe(p.exclEmployeurs), e = norm(o.entreprise);
+  if (e && emp.some((m) => e.includes(m))) return true;
+  if ((p.exclContrats || []).includes(o.typeContrat)) return true;
+  if (p.exclPartiel && norm(o.dureeTravail).includes('partiel')) return true;
+  const sites = p.exclSites || [];
+  if (sites.length && sourcesOffre(o).every((x) => sites.includes(x.site))) return true;
+  return false;
+}
+// Un métier est retrouvé si chacun de ses mots importants est présent, au masculin ou au féminin
+// (« coordinatrice pédagogique » retrouve « Coordinateur pédagogique H/F »).
+const MOTS_VIDES_METIER = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'et', 'en', 'au', 'aux', 'pour', 'un', 'une', 'd', 'l', 'a']);
+const racineMot = (m) => (m.length > 5 ? m.slice(0, Math.max(5, m.length - 2)) : m);
+function racinesMot(m) {
+  const l = [m];
+  if (/trices?$/.test(m)) l.push(m.replace(/trices?$/, 'teur')); else if (/teurs?$/.test(m)) l.push(m.replace(/teurs?$/, 'trice'));
+  else if (/euses?$/.test(m)) l.push(m.replace(/euses?$/, 'eur')); else if (/eurs?$/.test(m)) l.push(m.replace(/eurs?$/, 'euse'));
+  return [...new Set(l.map(racineMot))];
+}
+function contientMetier(texteNorm, expr) {
+  const mots = norm(expr).split(/[^a-z0-9]+/).filter((m) => m.length > 1 && !MOTS_VIDES_METIER.has(m));
+  if (!mots.length) return false;
+  const t = ' ' + texteNorm.replace(/[^a-z0-9]+/g, ' ') + ' ';
+  return mots.every((m) => racinesMot(m).some((r) => t.includes(' ' + r)));
+}
+function scorer(o) {
+  const t = norm(o.intitule + ' ' + (o.metier || '')), d = norm(o.description);
+  // Métiers du profil + métiers suivis par le robot (config.json), pour que leurs annonces soient bien classées
+  const mc = [...new Set([...motsListe(S.profil.motsCles), ...motsListe((META?.motsCles || []).join(','))])], ex = motsListe(S.profil.exclure);
+  if (ex.some((m) => t.includes(m))) return -1;
+  if (estExclue(o)) return -1;
+  let s = 40;
+  if (mc.length) {
+    let hT = 0, hD = 0;
+    for (const m of mc) { if (contientMetier(t, m)) hT++; else if (d.includes(m)) hD++; }
+    s += Math.min(35, hT * 25) + Math.min(10, hD * 5);
+    if (!hT && !hD) s -= 20;
+  } else s += 10;
+  if (S.profil.contrats.length) s += S.profil.contrats.includes(o.typeContrat) ? 10 : -15;
+  if (S.profil.temps !== 'tous') {
+    const tp = norm(o.dureeTravail), plein = tp.includes('plein'), partiel = tp.includes('partiel');
+    if ((S.profil.temps === 'plein' && plein) || (S.profil.temps === 'partiel' && partiel)) s += 5;
+    else if (plein || partiel) s -= 10;
+  }
+  // Stage d'été : un vrai stage, l'été, rémunéré, logé, en anglais
+  if (o.typeContrat === 'STAGE') s += 12; else if (o.typeContrat === 'SAI') s += 6; else if (o.typeContrat === 'CDI') s -= 10;
+  if (o.ete) s += 8;
+  if (o.remunere) s += 5;
+  if (o.loge) s += 5;
+  if (o.anglais) s += 4;
+  if (o.employeurSuivi) s += 15;
+  if ((Date.now() - new Date(o.dateCreation)) / 864e5 < 3) s += 5;
+  return Math.max(0, Math.min(100, Math.round(s)));
+}
+const dansZone = (o) => !o.pays || !(S.zone.pays || []).length || S.zone.pays.includes(o.pays);
+const etatOffre = (id) => S.offres[id]?.etat || '';
+const candidaturesActives = () => S.candidatures.filter((c) => !c.supprime);
+const candPourOffre = (id) => candidaturesActives().find((c) => c.offreId === id);
+function trouverOffre(id) {
+  return toutesOffres().find((o) => o.id === id) || candidaturesActives().find((c) => c.offreId === id)?.offre;
+}
+function marquerVue(id) {
+  const x = S.offres[id] || {};
+  if (!x.vue) { S.offres[id] = { ...x, vue: maintenant(), m: maintenant() }; noter('vue', id); enregistrer(); }
+}
+// Copie légère d'une annonce, pour la retrouver même si elle disparaît du fichier du robot
+function copieOffre(o) {
+  if (!o) return null;
+  const { dist, score, disparue, ...c } = o;
+  return { ...c, description: String(c.description || '').slice(0, 6000) };
+}
+function trier(id, etat) {
+  const x = S.offres[id] || {};
+  const nouvel = x.etat === etat ? '' : etat;
+  S.offres[id] = { ...x, etat: nouvel, vue: x.vue || maintenant(), m: maintenant() };
+  if (nouvel === 'gardee' && !x.copie) { const o = OFFRES.find((y) => y.id === id); if (o) S.offres[id].copie = copieOffre(o); }
+  if (!x.vue) noter('vue', id);
+  if (nouvel === 'gardee') noter('gardee', id);
+  enregistrer();
+}
+
+/* ---------- Relances ---------- */
+function derniereAction(c) {
+  const r = (c.relances || []).slice(-1)[0];
+  return r && r > (c.dateEnvoi || '') ? r : c.dateEnvoi;
+}
+function aRelancer(c) {
+  if (c.statut !== 'envoyee' || !c.dateEnvoi) return false;
+  return (Date.now() - new Date(derniereAction(c))) / 864e5 >= (S.relanceJours || 7);
+}
+
+/* ---------- Navigation ---------- */
+let vueCourante = 'offres';
+const filtres = { graph: 'semaine', liste: 'atrier', q: '', tri: 'score', contrat: '', source: '', mode: 'liste', colonne: 'a_envoyer' };
+let carteOffres = null, carteZone = null;
+
+function router() {
+  if (location.hash.startsWith('#ajout=')) {
+    let o = null;
+    try { o = JSON.parse(decodeURIComponent(location.hash.slice(7))); } catch { /* lien abîmé */ }
+    history.replaceState(null, '', location.pathname + '#offres');
+    vueCourante = 'offres'; document.querySelectorAll('nav.nav a').forEach((a) => a.classList.toggle('on', a.dataset.vue === 'offres'));
+    rendre();
+    if (o) ouvrirAjout(o); else toast('Impossible de lire cette offre : ajoute-la à la main.');
+    return;
+  }
+  const v = (location.hash || '#offres').slice(1);
+  vueCourante = ['offres', 'candidatures', 'bilan', 'reglages', ...(D.dev ? ['dev'] : [])].includes(v) ? v : 'offres';
+  document.querySelectorAll('nav.nav a').forEach((a) => a.classList.toggle('on', a.dataset.vue === vueCourante));
+  rendre();
+  window.scrollTo(0, 0);
+}
+function rendre() {
+  for (const m of [carteOffres, carteZone]) if (m) { try { m.stop(); m.off(); m.remove(); } catch { /* carte déjà détruite */ } }
+  carteOffres = null; carteZone = null;
+  $('#navDev').hidden = !D.dev;
+  ({ offres: vueOffres, candidatures: vueCandidatures, bilan: vueBilan, reglages: vueReglages, dev: vueDev })[vueCourante]();
+  majBadges();
+}
+function majBadges() {
+  const n = toutesOffres().filter((o) => o.score >= 0 && dansZone(o) && !etatOffre(o.id) && !S.offres[o.id]?.vue).length;
+  const b = $('#bOffres'); b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
+  const r = candidaturesActives().filter(aRelancer).length;
+  const b2 = $('#bCand'); b2.hidden = !r; b2.textContent = r;
+}
+
+/* ================= MODE DÉVELOPPEUR ================= */
+const LIB_JOURNAL = { vue: 'Annonce ouverte', gardee: 'Annonce gardée', envoi: 'Candidature envoyée', relance: 'Relance', entretien: 'Entretien' };
+async function ghPublic(chemin) {
+  const r = await fetch('https://api.github.com' + chemin, { headers: { Accept: 'application/vnd.github+json', ...(D.ghJeton ? { Authorization: 'Bearer ' + D.ghJeton } : {}) } });
+  if (!r.ok) throw new Error('GitHub ' + r.status);
+  return r.json();
+}
+const duree = (a, b) => { const s = Math.max(0, Math.round((new Date(b) - new Date(a)) / 1000)); return s >= 60 ? `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')}` : `${s} s`; };
+const taille = (n) => (n > 1048576 ? (n / 1048576).toFixed(1) + ' Mo' : Math.round(n / 1024) + ' Ko');
+function vueDev() {
+  const etat = META?.etat || {};
+  const zone = toutesOffres().filter((o) => dansZone(o));
+  const parSource = {};
+  for (const o of OFFRES) for (const g of new Set(sourcesOffre(o).map((x) => x.groupe))) parSource[g] = (parSource[g] || 0) + 1;
+  const jdev = (() => { try { return JSON.parse(localStorage.getItem(CLE_JDEV) || '[]'); } catch { return []; } })();
+  const titreDe = (id) => trouverOffre(id)?.intitule || S.candidatures.find((c) => c.id === id)?.offre?.intitule || id;
+  const stockage = [CLE_ETAT, CLE_APPAREIL, CLE_JDEV].map((k) => [k, (localStorage.getItem(k) || '').length]);
+  const p = S.profil;
+  $('#vue').innerHTML = `
+    <div class="entete"><div><h1>Mode développeur</h1><div class="sous">Ce qui se passe dans le robot et dans l'appli. Rien ici n'est modifiable sans le vouloir.</div></div>
+      <div class="actions"><button class="btn" data-act="devRafraichir">↻ Actualiser</button><button class="btn" data-act="quitterDev">Masquer ce mode</button></div></div>
+
+    <div class="carte"><h2>Robot : derniers passages</h2>
+      <div id="devRuns" class="sous">Chargement depuis GitHub…</div>
+      <div class="actions" style="margin-top:10px"><button class="btn pri" data-act="lancerRecherche">🔄 Lancer une recherche maintenant</button>
+        <a class="btn" href="https://github.com/${esc(depotGitHub())}/actions/workflows/offres.yml" target="_blank" rel="noopener">Ouvrir sur GitHub ↗</a></div>
+    </div>
+
+    <div class="carte"><h2>Dernier passage : sources</h2>
+      <p class="sous" style="margin-top:0">${META?.genere ? `Fichier produit le ${esc(fmtDateHeure(META.genere))} · ${OFFRES.length} annonces · sources : ${esc((META.sources || []).join(', '))}` : 'Pas encore de fichier d’annonces.'}</p>
+      ${Object.entries(etat).map(([nom, e]) => {
+        const det = Array.isArray(e.detail) ? e.detail : e.detail ? [e.detail] : [];
+        return `<details class="dev-src"><summary><b>${esc(nom)}</b> · ${e.erreur ? `<span class="dev-err">erreur</span>` : e.offres == null ? 'rapport' : `${e.offres} annonce${e.offres > 1 ? 's' : ''}`}${e.repris ? ` · ${e.repris} reprises de la veille` : ''}</summary>
+          ${e.erreur ? `<pre class="dev-pre dev-err">${esc(e.erreur)}</pre>` : ''}${det.length ? `<pre class="dev-pre">${esc(det.join('\n'))}</pre>` : ''}</details>`;
+      }).join('') || '<p class="sous">Aucun rapport.</p>'}
+    </div>
+
+    <div class="carte"><h2>Annonces</h2>
+      <div class="dev-grille">
+        <div><b>${OFFRES.length}</b><span>dans le fichier</span></div>
+        <div><b>${zone.length}</b><span>dans les pays choisis</span></div>
+        <div><b>${zone.filter((o) => o.score < 0).length}</b><span>masquées par les règles</span></div>
+        <div><b>${NOUVELLES.size}</b><span>nouvelles pas encore triées</span></div>
+        <div><b>${Object.values(S.offres).filter((x) => x.etat === 'gardee').length}</b><span>gardées</span></div>
+        <div><b>${Object.values(S.offres).filter((x) => x.etat === 'ecartee').length}</b><span>écartées</span></div>
+      </div>
+      <pre class="dev-pre">${esc(Object.entries(parSource).sort((a, b) => b[1] - a[1]).map(([g, n]) => `${g.padEnd(28)} ${n}`).join('\n'))}</pre>
+      <details class="dev-src"><summary><b>Recherche du robot</b> · ${(META?.motsCles || []).length} métiers</summary><pre class="dev-pre" id="devConfig">${esc((META?.motsCles || []).join('\n'))}</pre></details>
+      <details class="dev-src"><summary><b>Règles d'exclusion</b> (profil)</summary><pre class="dev-pre">${esc([`Mots : ${p.exclure || '–'}`, `Employeurs : ${p.exclEmployeurs || '–'}`, `Contrats : ${(p.exclContrats || []).join(', ') || '–'}`, `Temps partiel : ${p.exclPartiel ? 'exclu' : 'accepté'}`, `Sites : ${(p.exclSites || []).join(', ') || '–'}`].join('\n'))}</pre></details>
+    </div>
+
+    <div class="carte"><h2>Activité de Charlotte</h2>
+      ${S.journal.length ? `<div class="dev-table">${S.journal.slice(-40).reverse().map((e) => `<div><span>${esc(fmtDateHeure(e.d))}</span><b>${esc(LIB_JOURNAL[e.t] || e.t)}</b><em>${esc(titreDe(e.id))}</em></div>`).join('')}</div>` : '<p class="sous">Aucune activité enregistrée pour l’instant.</p>'}
+    </div>
+
+    <div class="carte"><h2>Journal technique de cet appareil</h2>
+      ${jdev.length ? `<div class="dev-table">${jdev.slice(-50).reverse().map((e) => `<div class="${e.n === 'erreur' ? 'dev-err' : ''}"><span>${esc(fmtDateHeure(e.d))}</span><b>${e.n === 'erreur' ? 'Erreur' : 'Info'}</b><em>${esc(e.m)}</em></div>`).join('')}</div>` : '<p class="sous">Rien pour l’instant.</p>'}
+      <div class="actions" style="margin-top:10px"><button class="btn mini" data-act="devViderJournal">Vider ce journal</button></div>
+    </div>
+
+    <div class="carte"><h2>Appareil et appli</h2>
+      <pre class="dev-pre">${esc([
+        `Version de l'appli : <span id="devVersion">…</span>`,
+        `Synchronisation : ${D.ghJeton && D.phrase ? `active, dernière le ${D.derniereSync ? fmtDateHeure(D.derniereSync) : 'jamais'}` : D.ghJeton ? 'jeton seul (pas de phrase secrète)' : 'désactivée'}`,
+        `Clé Claude : ${D.claudeCle ? 'enregistrée (' + D.claudeModele + ')' : 'aucune (passage par l’appli Claude)'}`,
+        `Jeton GitHub : ${D.ghJeton ? 'enregistré' : 'aucun'}`,
+        `Mode : ${matchMedia('(display-mode: standalone)').matches ? 'appli installée' : 'navigateur'} · ${SUR_ORDI ? 'ordinateur' : 'mobile'}`,
+        `Candidatures : ${S.candidatures.length} · offres ajoutées à la main : ${S.manuelles.length}`,
+        ...stockage.map(([k, n]) => `Stockage ${k} : ${taille(n)}`),
+      ].join('\n')).replace('&lt;span id=&quot;devVersion&quot;&gt;…&lt;/span&gt;', '<span id="devVersion">…</span>')}</pre>
+      <details class="dev-src"><summary><b>Dernières modifications du dépôt</b></summary><div id="devCommits" class="sous">Chargement…</div></details>
+    </div>`;
+  chargerDevGitHub();
+}
+async function chargerDevGitHub() {
+  const r = depotGitHub();
+  try {
+    const j = await ghPublic(`/repos/${r}/actions/workflows/offres.yml/runs?per_page=12`);
+    const st = (x) => (x.status !== 'completed' ? '<span class="dev-cours">en cours</span>' : x.conclusion === 'success' ? '<span class="dev-ok">réussi</span>' : `<span class="dev-err">${esc(x.conclusion || 'échec')}</span>`);
+    $('#devRuns') && ($('#devRuns').innerHTML = `<div class="dev-table">${(j.workflow_runs || []).map((x) => `<div><span>${esc(fmtDateHeure(x.run_started_at || x.created_at))}</span><b>n° ${x.run_number} ${st(x)}</b><em>${x.event === 'schedule' ? 'automatique (6 h)' : 'manuel'} · ${x.status === 'completed' ? duree(x.run_started_at || x.created_at, x.updated_at) : '…'} · <a href="${esc(x.html_url)}" target="_blank" rel="noopener">détail ↗</a></em></div>`).join('')}</div>`);
+  } catch (e) { $('#devRuns') && ($('#devRuns').textContent = 'Impossible de lire GitHub : ' + e.message); }
+  try {
+    const c = await ghPublic(`/repos/${r}/commits?per_page=12`);
+    $('#devVersion') && ($('#devVersion').textContent = `${c[0]?.sha?.slice(0, 7) || '?'} du ${fmtDateHeure(c[0]?.commit?.committer?.date)}`);
+    $('#devCommits') && ($('#devCommits').innerHTML = `<div class="dev-table">${c.map((x) => `<div><span>${esc(fmtDateHeure(x.commit.committer.date))}</span><b>${esc(x.sha.slice(0, 7))}</b><em>${esc(x.commit.message.split('\n')[0])}</em></div>`).join('')}</div>`);
+  } catch (e) { $('#devCommits') && ($('#devCommits').textContent = 'Impossible de lire GitHub : ' + e.message); }
+}
+
+/* ================= VUE OFFRES ================= */
+// Petit graphique du bandeau d'accueil : candidatures envoyées par semaine, mois ou année
+function graphCandidaturesHTML() {
+  const envois = S.journal.filter((e) => e.t === 'envoi').map((e) => new Date(e.d));
+  const maintenantD = new Date();
+  const compte = (a, b) => envois.filter((d) => d >= a && d < b).length;
+  const lundi = debutSemaine(maintenantD);
+  const debMois = (n) => new Date(maintenantD.getFullYear(), maintenantD.getMonth() - n, 1);
+  const debAn = (n) => new Date(maintenantD.getFullYear() - n, 0, 1);
+  const semaine = compte(lundi, new Date(lundi.getTime() + 7 * 864e5));
+  const mois = compte(debMois(0), debMois(-1));
+  const an = compte(debAn(0), debAn(-1));
+  const MOIS = ['janv', 'févr', 'mars', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc'];
+  let barres = [];
+  if (filtres.graph === 'semaine') for (let i = 7; i >= 0; i--) { const a = new Date(lundi.getTime() - i * 7 * 864e5); barres.push({ n: compte(a, new Date(a.getTime() + 7 * 864e5)), l: `${a.getDate()}/${a.getMonth() + 1}`, cur: i === 0 }); }
+  if (filtres.graph === 'mois') for (let i = 11; i >= 0; i--) barres.push({ n: compte(debMois(i), debMois(i - 1)), l: MOIS[debMois(i).getMonth()], cur: i === 0 });
+  if (filtres.graph === 'annee') for (let i = 3; i >= 0; i--) barres.push({ n: compte(debAn(i), debAn(i - 1)), l: String(debAn(i).getFullYear()), cur: i === 0 });
+  const max = Math.max(1, ...barres.map((b) => b.n), filtres.graph === 'semaine' ? (S.objectif || 5) : 1);
+  const obj = filtres.graph === 'semaine' ? (S.objectif || 5) : 0;
+  const chiffre = (k, v, lib) => `<button class="g-stat ${filtres.graph === k ? 'on' : ''}" data-act="graph" data-v="${k}"><b>${v}</b><span>${lib}</span></button>`;
+  return `<div class="g-cand" aria-label="Candidatures envoyées">
+    <div class="g-titre">Candidatures envoyées</div>
+    <div class="g-stats">${chiffre('semaine', semaine, 'cette semaine')}${chiffre('mois', mois, 'ce mois')}${chiffre('annee', an, 'cette année')}</div>
+    <div class="g-barres">${obj ? `<div class="g-obj" style="bottom:${16 + Math.round((obj / max) * 50)}px"><span>objectif ${obj}</span></div>` : ''}${barres.map((b) => `<div class="g-b ${b.cur ? 'cur' : ''}" title="${b.n} candidature${b.n > 1 ? 's' : ''}"><em>${b.n || ''}</em><i style="height:${b.n ? Math.max(4, Math.round((b.n / max) * 50)) : 2}px"></i><small>${esc(b.l)}</small></div>`).join('')}</div>
+  </div>`;
+}
+function vueOffres() {
+  const tout = toutesOffres().filter((o) => o.score >= 0);
+  const zone = tout.filter(dansZone);
+  const horsZone = tout.length - zone.length;
+  const cpt = {
+    nouvelles: zone.filter((o) => NOUVELLES.has(o.id) && !etatOffre(o.id)).length,
+    atrier: zone.filter((o) => !etatOffre(o.id)).length,
+    gardee: zone.filter((o) => etatOffre(o.id) === 'gardee').length,
+    ecartee: zone.filter((o) => etatOffre(o.id) === 'ecartee').length,
+    toutes: zone.length,
+  };
+  if (filtres.liste === 'nouvelles' && !cpt.nouvelles) filtres.liste = 'atrier';
+  const procheN = zone.filter((o) => NOUVELLES.has(o.id) && !etatOffre(o.id) && o.typeContrat === 'STAGE').length;
+  let l = filtres.liste === 'nouvelles' ? zone.filter((o) => NOUVELLES.has(o.id) && !etatOffre(o.id)) : zone.filter((o) => filtres.liste === 'toutes' || (filtres.liste === 'atrier' ? !etatOffre(o.id) : etatOffre(o.id) === filtres.liste));
+  if (filtres.contrat) l = l.filter((o) => o.typeContrat === filtres.contrat);
+  const sourcesDispo = {};
+  for (const o of l) for (const g of new Set(sourcesOffre(o).map((x) => x.groupe))) sourcesDispo[g] = (sourcesDispo[g] || 0) + 1;
+  if (filtres.source && !sourcesDispo[filtres.source]) filtres.source = '';
+  if (filtres.source) l = l.filter((o) => sourcesOffre(o).some((x) => x.groupe === filtres.source));
+  if (filtres.q) { const q = motsListe(filtres.q.replace(/\s+/g, ',')); l = l.filter((o) => { const t = norm([o.intitule, o.entreprise, o.lieu, o.description].join(' ')); return q.every((m) => t.includes(m)); }); }
+  const tri = { score: (a, b) => b.score - a.score || (b.dateCreation || '').localeCompare(a.dateCreation || ''), date: (a, b) => (b.dateCreation || '').localeCompare(a.dateCreation || ''), distance: (a, b) => (a.dist ?? 999) - (b.dist ?? 999) }[filtres.tri];
+  l.sort(tri);
+
+  const ents = entreprisesZone();
+  const entsVisibles = ents.filter((e) => etatOffre(e.id) !== 'ecartee');
+  cpt.entreprises = entsVisibles.length;
+  const contratsDispo = [...new Set(zone.map((o) => o.typeContrat).filter(Boolean))];
+  const auto = OFFRES.length > 0;
+  const majTxt = auto && META?.genere ? `Mise à jour ${ilya(META.genere)} (${fmtDateHeure(META.genere)})` : 'Les annonces arrivent chaque matin';
+  $('#vue').innerHTML = `
+    <div class="accueil">
+      <div><h1>Bonjour ${esc(S.profil.prenom || '')}</h1>
+        <div class="phrase">${cpt.nouvelles ? `${cpt.nouvelles} nouvelle${cpt.nouvelles > 1 ? 's' : ''} annonce${cpt.nouvelles > 1 ? 's' : ''} pour toi${procheN ? `, dont ${procheN} stage${procheN > 1 ? 's' : ''}` : ''}` : cpt.atrier ? `${cpt.atrier} annonce${cpt.atrier > 1 ? 's' : ''} à regarder` : 'Tout est trié, bravo'}</div>
+        <div class="sous" style="margin-top:2px">${esc(majTxt)}${auto ? ' · <a href="#reglages">détail des sources</a>' : ''} · ${esc(textePays())}${horsZone ? ` · ${horsZone} dans d'autres pays` : ''}</div></div>
+      <div class="accueil-droite">${graphCandidaturesHTML()}<button class="btn pri" data-act="ajouter">＋ Ajouter une offre</button></div>
+    </div>
+    ${ERREUR_OFFRES ? `<div class="bandeau warn">${esc(ERREUR_OFFRES)}</div>` : ''}
+    ${META?.exemple ? `<div class="bandeau info">Ce sont des <b>offres d'exemple</b> pour essayer l'appli. Les vraies offres arriveront dès la première récupération automatique.</div>` : META?.demo ? `<div class="bandeau info">Domaines pas encore choisis. <a href="#reglages">Importe et fais étudier ton CV</a> pour recevoir des offres ciblées.</div>` : ''}
+    ${!S.profil.motsCles && !S.profil.cv && !D.sansBandeauCV ? `<div class="bandeau info">📄 <a href="#reglages">Importe ton CV dans Réglages</a> : Claude l'étudie, te propose des métiers et les offres sont ensuite classées selon ton profil. <button class="btn mini" data-act="masquerBandeauCV" title="Ne plus afficher" style="float:right">✕</button></div>` : ''}
+    ${carteRechercheHTML()}
+    <div class="chips">
+      ${[...(cpt.nouvelles ? [['nouvelles', '✨ Nouvelles']] : []), ['atrier', 'À trier'], ['gardee', '★ Gardées'], ['ecartee', 'Écartées'], ['toutes', 'Toutes'], ...(ENTREPRISES.length ? [['entreprises', '🏢 Entreprises qui recrutent']] : [])].map(([k, t]) => `<button class="chip ${filtres.liste === k ? 'on' : ''}" data-act="liste" data-v="${k}">${t}<span class="n">${cpt[k]}</span></button>`).join('')}
+    </div>
+    <div class="barre">
+      <input type="search" id="q" placeholder="Rechercher (poste, hôtel, île, pays…)" value="${esc(filtres.q)}">
+      <select id="tri"><option value="score">Plus pertinentes</option><option value="date">Plus récentes</option></select>
+      <select id="source"><option value="">Toutes sources</option>${ORDRE_SOURCES.filter((g) => sourcesDispo[g]).concat(Object.keys(sourcesDispo).filter((g) => !ORDRE_SOURCES.includes(g))).map((g) => `<option value="${esc(g)}">${esc(g)} (${sourcesDispo[g]})</option>`).join('')}</select>
+      <select id="contrat"><option value="">Tous contrats</option>${contratsDispo.map((c) => `<option value="${esc(c)}">${esc(CONTRATS[c] || c)}</option>`).join('')}</select>
+      <button class="btn" data-act="mode">${filtres.mode === 'liste' ? '🗺 Carte' : '☰ Liste'}</button>
+    </div>
+    ${filtres.liste === 'entreprises' ? listeEntreprisesHTML(entsVisibles) : filtres.mode === 'carte' ? '<div id="carteOffres"></div>' : `<div class="liste">${l.length ? l.map(carteOffreHTML).join('') : `<div class="vide">${!cpt.toutes ? 'Aucune annonce pour l’instant dans les pays choisis.<br>Les nouvelles annonces arrivent chaque matin.' : filtres.liste === 'atrier' ? 'Tout est trié 👍<br>Les nouvelles annonces arrivent chaque matin.' : 'Aucune offre ici pour le moment.'}</div>`}</div>`}
+  `;
+  $('#tri').value = filtres.tri === 'distance' ? 'score' : filtres.tri; $('#contrat').value = filtres.contrat; $('#source').value = filtres.source;
+  $('#paysRech')?.addEventListener('change', (e) => { filtres.paysRech = e.target.value; const d = e.target.closest('details'); vueOffres(); const n = $('details.recherche'); if (n && d) n.open = true; });
+  const fav = $('#favori');
+  if (fav) { fav.href = codeFavori(); fav.addEventListener('click', (e) => { e.preventDefault(); toast('Glisse ce bouton dans ta barre de favoris (Ctrl+Maj+B pour l’afficher), puis utilise-le sur une offre Indeed.', 6000); }); }
+  $('#q').addEventListener('input', (e) => { filtres.q = e.target.value; clearTimeout(window._qT); window._qT = setTimeout(() => { const pos = e.target.selectionStart; vueOffres(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); }, 250); });
+  $('#tri').addEventListener('change', (e) => { filtres.tri = e.target.value; vueOffres(); });
+  $('#contrat').addEventListener('change', (e) => { filtres.contrat = e.target.value; vueOffres(); });
+  $('#source').addEventListener('change', (e) => { filtres.source = e.target.value; vueOffres(); });
+  if (filtres.mode === 'carte' && filtres.liste !== 'entreprises') dessinerCarteOffres(l);
+}
+function listeEntreprisesHTML(liste) {
+  const tri = [...liste].sort((a, b) => (b.fort - a.fort) || (b.potentiel - a.potentiel) || ((a.dist ?? 999) - (b.dist ?? 999)));
+  const metiers = META_E?.metiers?.length ? META_E.metiers.join(', ') : '';
+  return `<div class="bandeau info">Entreprises qui envisagent de recruter dans les 6 prochains mois${metiers ? ` pour : <b>${esc(metiers)}</b>` : ' (tous métiers : importe ton CV pour cibler)'}, dans ton cercle. Idéal pour une <b>candidature spontanée</b>. Mise à jour ${esc(ilya(META_E?.genere))}.</div>
+    <div class="liste">${tri.length ? tri.map(carteEntrepriseHTML).join('') : '<div class="vide">Aucune entreprise dans ton cercle pour le moment.</div>'}</div>
+    <p class="sous" style="margin-top:10px;text-align:center">Données : <b>La Bonne Boîte</b> – France Travail (licence ouverte Etalab)</p>`;
+}
+function carteEntrepriseHTML(e) {
+  return `<article class="offre">
+    <div class="o-top"><h3>${esc(e.enseigne || e.nom)}</h3>${e.fort ? '<span class="score haut" title="Fort potentiel d’embauche">Fort potentiel</span>' : `<span class="score moyen" title="Potentiel d’embauche">${Math.round(e.potentiel)}</span>`}</div>
+    <div class="o-meta">${e.enseigne ? esc(e.nom) + ' · ' : ''}${esc(e.secteur || 'Secteur non précisé')}</div>
+    <div class="o-meta">${esc(e.ville || '')}${e.dist != null ? ` · ${Math.round(e.dist)} km` : ''}</div>
+    <div class="tags">${e.effectif ? `<span class="tag">${esc(e.effectif)}</span>` : ''}${(e.metiers || []).map((m) => `<span class="tag pri">${esc(m)}</span>`).join('')}</div>
+    <div class="o-actions">
+      <button class="btn mini pri" data-act="spontanee" data-id="${esc(e.id)}">✉️ Candidature spontanée</button>
+      ${e.url ? `<a class="btn mini" href="${esc(e.url)}" target="_blank" rel="noopener">Fiche ↗</a>` : ''}
+      <button class="btn mini" data-act="ecarterEnt" data-id="${esc(e.id)}">Écarter</button>
+    </div>
+  </article>`;
+}
+function creerCandidatureSpontanee(id) {
+  const e = ENTREPRISES.find((x) => x.id === id); if (!e) return;
+  const metier = (e.metiers || [])[0] || metiersRecherche()[0] || '';
+  const offre = {
+    id: e.id, source: 'La Bonne Boîte', spontanee: true,
+    intitule: 'Candidature spontanée' + (metier ? ' – ' + metier : ''),
+    entreprise: e.enseigne || e.nom, lieu: e.ville, lat: e.lat, lng: e.lng, url: e.url,
+    description: `Entreprise repérée par La Bonne Boîte (France Travail) : elle envisage de recruter dans les 6 prochains mois${metier ? ' pour le métier « ' + metier + ' »' : ''}.\nSecteur : ${e.secteur || 'non précisé'}.${e.effectif ? '\nEffectif : ' + e.effectif + '.' : ''}\nAucune offre n'est publiée : il s'agit d'une candidature spontanée.`,
+    entrepriseDescription: [e.secteur, e.effectif].filter(Boolean).join(' – '),
+    dateCreation: maintenant(),
+  };
+  const c = { id: 'C' + uid(), offreId: e.id, offre, statut: 'a_envoyer', creee: maintenant(), maj: maintenant(), dateEnvoi: '', relances: [], dateEntretien: '', notes: '', lettre: '', preparation: '' };
+  S.candidatures.push(c);
+  S.offres[e.id] = { etat: 'gardee', vue: maintenant(), m: maintenant() };
+  noter('vue', e.id); noter('gardee', e.id);
+  enregistrer();
+  ouvrirCandidature(c.id);
+}
+/* Mise en page d'une annonce : rubriques, listes à puces et paragraphes,
+   y compris pour les textes dont les retours à la ligne ont été perdus. */
+const RUBRIQUES = ['description du poste', 'job description', 'description de l\'offre', 'contexte', 'environnement du poste', 'l\'entreprise', 'qui sommes-nous', 'présentation', 'le poste', 'votre rôle', 'responsabilités', 'missions principales', 'vos missions', 'missions', 'activités', 'profil recherché', 'votre profil', 'profil', 'compétences', 'qualités', 'savoir-être', 'savoir-faire', 'formation', 'expérience', 'avantages', 'ce que nous offrons', 'nous vous offrons', 'rémunération', 'salaire', 'conditions', 'informations complémentaires', 'horaires', 'lieu de travail', 'type de contrat', 'contract type', 'company', 'experience level', 'job family', 'processus de recrutement'];
+function mettreEnPage(brut) {
+  let t = String(brut || '').replace(/\r/g, '').trim();
+  if (!t) return '<p class="note">Pas de description.</p>';
+  // 1. Recoller les retours à la ligne perdus : « …compétitifs.ResponsabilitésDans… »
+  t = t.replace(/-{3,}/g, '\n');
+  t = t.replace(/([a-zà-ÿ0-9.)!?;:»])(?=[A-ZÀ-ÖØ-Ý][a-zà-ÿ]{2,})/g, '$1\n');        // « compétitifs.Responsabilités », « ResponsabilitésDans »
+  t = t.replace(/([A-ZÀ-ÖØ-Ý]{2,})(?=[A-ZÀ-ÖØ-Ý][a-zà-ÿ]{2,})/g, '$1\n');             // « SAPTravail », « RECHERCHÉBac »
+  t = t.replace(/([a-zà-ÿ.)])(?=(PROFIL|MISSIONS?|CONTEXTE|AVANTAGES|COMPÉTENCES|RÉMUNÉRATION)\b)/g, '$1\n');
+  // 2. Listes écrites en ligne : « …suivantes :- Saisir…- Identifier… »
+  const tiret = /(\s[-–•]\s?|[-–•]\s)(?=[A-ZÀ-ÖØ-Ýa-zà-ÿ])/g;
+  t = t.split('\n').map((l) => ((l.match(tiret) || []).length >= 2 ? l.replace(tiret, '\n- ') : l)).join('\n');
+  t = t.replace(/:\s*-\s(?=\S)/g, ':\n- ');
+  const lignes = t.split('\n').map((l) => l.trim()).filter(Boolean);
+  const estRubrique = (l) => {
+    const n = l.replace(/[:\-–\s]+$/, '').toLowerCase();
+    if (n.length > 45) return null;
+    if (RUBRIQUES.some((r) => n === r || (n.startsWith(r) && /[\s\/(]/.test(n[r.length]) && n.length < r.length + 30))) return l.replace(/\s*:\s*$/, '');
+    if (/:\s*$/.test(l) && l.length <= 45 && !/[.,;]/.test(l.slice(0, -1))) return l.replace(/\s*:\s*$/, '');
+    if (/^[A-ZÀ-Ý0-9' /&-]{4,40}:?$/.test(l) && /[A-Z]{3}/.test(l)) return l.replace(/\s*:\s*$/, '');
+    return null;
+  };
+  let html = '', liste = false;
+  const fermer = () => { if (liste) { html += '</ul>'; liste = false; } };
+  for (let l of lignes) {
+    // Rubrique suivie de texte sur la même ligne : « Missions : Mise à jour… »
+    const m = l.match(/^([^:]{3,40})\s*:\s*(.{12,})$/);
+    if (m && estRubrique(m[1] + ' :')) { fermer(); html += `<h4>${esc(m[1].trim())}</h4>`; l = m[2]; }
+    const r = estRubrique(l);
+    if (r) { fermer(); html += `<h4>${esc(r)}</h4>`; continue; }
+    let puce = l.match(/^[-–•*·▪►✓✔]\s*(.+)$/);
+    // Lignes courtes sans point final qui se suivent : c'est une liste
+    const courte = (x) => x && x.length <= 140 && !/[.!?:]$/.test(x) && !estRubrique(x) && !/^[-–•]/.test(x);
+    const i = lignes.indexOf(l);
+    if (!puce && courte(l) && (courte(lignes[i + 1]) || (liste && courte(lignes[i - 1])))) puce = [l, l];
+    if (puce) { if (!liste) { html += '<ul>'; liste = true; } html += `<li>${esc(puce[1])}</li>`; continue; }
+    fermer();
+    html += /^\(.*\)$/.test(l) ? `<p class="note">${esc(l)}</p>` : `<p>${esc(l)}</p>`;
+  }
+  fermer();
+  return html;
+}
+// Met en valeur, dans le texte d'une annonce, les mots du métier recherché
+function surligner(html) {
+  const mots = [...new Set(motsListe(S.profil.motsCles).flatMap((m) => m.split(/\s+/)).filter((m) => m.length >= 5))];
+  if (!mots.length) return html;
+  const re = new RegExp(`(${mots.map((m) => m.slice(0, Math.max(5, m.length - 2)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})[\\wà-ÿ]*`, 'gi');
+  return html.split(/(<[^>]+>)/).map((x) => (x.startsWith('<') ? x : x.replace(re, (m) => `<mark>${m}</mark>`))).join('');
+}
+// Salaire lisible d'une annonce : champ « salaire » nettoyé, sinon montant repéré dans le texte.
+const DEVISE_SAL = String.raw`(?:k\s?€|k(?=\s?(?:bruts?|annuels?|par an|\/\s?an|euros))|€|eur\b|euros?)`;
+const NOMBRE_SAL = String.raw`(?:\d{1,3}(?:[\s  .]\d{3})+|\d+)(?:[,.]\d{1,2})?`;
+const UNITE_SAL = /(bruts?|nets?|par\s+mois|\/\s*mois|mensuel|par\s+an\b|\/\s*an\b|annuel|par\s+ann[ée]e|de\s+l[’']heure|par\s+heure|\/\s*h(eure)?\b|horaire|par\s+jour|\/\s*jour|k\s?€)/i;
+const SUITE_UNITE = String.raw`(?:\s?(?:bruts?|nets?|par mois|\/\s?mois|mensuels?|par an\b|\/\s?an\b|annuels?|par ann[ée]e|de l[’']heure|par heure|\/\s?h(?:eure)?\b|par jour|\/\s?jour|sur \d+ mois|,?\s?soit))*`;
+function nettoyerSalaire(t) {
+  let s = String(t || '').replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  let suffixe = '';
+  s = s.replace(/^(salaire|r[ée]mun[ée]ration)( annuel| mensuel)?( brut)?\s*:?\s*/i, (m) => {
+    if (/brut/i.test(m)) suffixe += ' brut';
+    if (/annuel/i.test(m)) suffixe += ' par an'; else if (/mensuel/i.test(m)) suffixe += ' par mois';
+    return '';
+  });
+  s = s.replace(/([a-zà-ÿ])([A-Z])[\s\S]*$/, '$1'); // texte collé : « par moisAvantages »
+  s = s.replace(/(\d)\s?EUR\b/gi, '$1 €').replace(/(\d+)\s?€\s?(\d{2})\b/g, '$1,$2 €').replace(/\bEUR\b/g, '€').replace(/(\d)\s?(€|euros?)/gi, '$1 €').replace(/(\d)\s?[kK]\s?€/g, '$1 k€').replace(/(\d)\s?[kK](?=\s?(bruts?|annuels?|par an|\/\s?an))/g, '$1 k€');
+  // On garde jusqu'au dernier montant et son unité (« par mois », « brut de l'heure »…), et rien après.
+  const fin = s.match(new RegExp(String.raw`^.*(?:k€|€)` + SUITE_UNITE, 'i'));
+  if (!fin) return '';
+  s = fin[0].replace(/,?\s?soit$/i, '').trim() + (suffixe && !UNITE_SAL.test(fin[0].replace(/k€/, '')) ? suffixe : '');
+  s = s.replace(/(\d) ?a ?(\d)/g, '$1 à $2').replace(/ a (\d)/g, ' à $1').replace(/,00 €/g, ' €').replace(/^de /, 'De ');
+  // Petits montants mensuels (mutuelle, prime, abonnement) : ce n'est pas un salaire
+  const nombres = [...s.matchAll(new RegExp(String.raw`(\d{1,3}(?:[\s  .]\d{3})+|\d+)(?:[,.](\d{1,2}))?\s?(k)?`, 'gi'))].map((m) => parseFloat(m[1].replace(/[\s  .]/g, '') + '.' + (m[2] || '0')) * (m[3] ? 1000 : 1));
+  const max = Math.max(0, ...nombres);
+  const horaire = /de l[’']heure|par heure|\/\s?h(eure)?\b|horaire/i.test(s), journalier = /par jour|\/\s?jour/i.test(s);
+  if (!horaire && !journalier && max < 500) return '';
+  if (/millions?|milliards?|\bHT\b/i.test(s)) return '';
+  return s.length > 60 ? s.slice(0, 57).replace(/\s\S*$/, '') + '…' : s;
+}
+function salaireDe(o) {
+  const direct = nettoyerSalaire(o.salaire);
+  if (direct) return direct;
+  const texte = String(o.description || '').replace(/[^\S\n]+/g, ' ');
+  // Montant accompagné d'une unité (brut, par mois, de l'heure…) ou annoncé par « salaire / rémunération »
+  const re = new RegExp(String.raw`(?:(salaire|r[ée]mun[ée]ration)[^.;€\d\n]{0,40})?((?:de |entre |à partir de |jusqu[’']à )?${NOMBRE_SAL}\s?${DEVISE_SAL}(?:\s?(?:à|a|et|-|–)\s?${NOMBRE_SAL}\s?${DEVISE_SAL})?[^.;\n]{0,30})`, 'gi');
+  for (const m of texte.matchAll(re)) {
+    const morceau = m[2];
+    if (!m[1] && !UNITE_SAL.test(morceau.slice(0, 45))) continue;
+    if (/mutuelle|prime|participation|ticket|titre|restau|indemnit|transport|forfait|abonnement|chiffre|budget|masse|capital|avis/i.test(texte.slice(Math.max(0, m.index - 50), m.index + m[0].length))) continue;
+    const s = nettoyerSalaire(morceau);
+    if (s) return s;
+  }
+  return '';
+}
+// Lieu affiché : ville ou région, puis pays
+const lieuOffre = (o) => (o.pays ? String(o.lieu || nomPays(o.pays)) : lieuCourt(o.lieu));
+function pastillesHTML(o) {
+  const l = [o.ete && '☀️ Été', o.remunere && '💶 Rémunéré', o.loge && '🏠 Logé', o.anglais && '🇬🇧 Anglais'].filter(Boolean);
+  return l.length ? `<div class="o-pastilles">${l.map((x) => `<span>${x}</span>`).join('')}</div>` : '';
+}
+function classeScore(s) { return s >= 70 ? 'haut' : s >= 45 ? 'moyen' : ''; }
+function carteOffreHTML(o) {
+  const e = etatOffre(o.id), c = candPourOffre(o.id), vue = S.offres[o.id]?.vue;
+  const initiale = (String(o.entreprise || '').replace(/^(mairie|ville|commune|centre|groupe|ste|soci[ée]t[ée])\s+(de\s+|d'|du\s+|des\s+)?/i, '').match(/[A-Za-zÀ-ÿ0-9]/) || ['?'])[0].toUpperCase();
+  const infos = [o.typeContrat ? (CONTRATS[o.typeContrat] || o.typeContrat) : '', o.dureeTravail, ilya(o.dateCreation), libelleSources(o)].filter(Boolean).join(' · ');
+  return `<article class="offre ${e === 'ecartee' ? 'ecartee' : ''}" data-act="ouvrir" data-id="${esc(o.id)}">
+    <div class="o-top">
+      <div class="o-txt">
+        ${NOUVELLES.has(o.id) ? '<div class="o-nouv">Nouvelle</div>' : ''}
+        <h3>${esc(o.intitule)}</h3>
+        <div class="o-meta">${esc(o.entreprise || 'Entreprise non précisée')} · ${DRAPEAUX[o.pays] || ''} ${esc(lieuOffre(o))}</div>
+        ${salaireDe(o) ? `<div class="o-sal">💶 ${esc(salaireDe(o))}</div>` : ''}
+        ${pastillesHTML(o)}
+      </div>
+      <span class="score ${classeScore(o.score)}" title="Correspondance avec le profil"><b>${o.score}</b><small>sur 100</small></span>
+    </div>
+    <div class="o-info">${esc(infos)}</div>
+    ${o.disparue || c || !vue ? `<div class="tags">${!vue && !NOUVELLES.has(o.id) ? '<span class="tag">Pas encore lue</span>' : ''}${o.disparue ? '<span class="tag warn">Plus en ligne ?</span>' : ''}${c ? `<span class="tag ok">Candidature : ${esc(STATUTS[c.statut])}</span>` : ''}</div>` : ''}
+    <div class="o-actions">
+      <button class="btn mini ${e === 'gardee' ? 'garde' : ''}" data-act="garder" data-id="${esc(o.id)}">${e === 'gardee' ? '★ Gardée' : '☆ Garder'}</button>
+      <button class="btn mini" data-act="ecarter" data-id="${esc(o.id)}">${e === 'ecartee' ? 'Remettre' : 'Écarter'}</button>
+    </div>
+  </article>`;
+}
+// D'où vient l'annonce : groupe (pour le filtre) et libellé affiché sur la carte
+const ORDRE_SOURCES = ['Employeurs suivis', 'Alertes e-mail', 'EURES', 'Jooble', 'Choisir le Service Public', 'Ajout manuel'];
+function origine(o) {
+  const s = String(o.source || '');
+  if (/\(alerte e-mail\)/.test(s)) { const n = s.replace(/\s*\(alerte e-mail\)/, ''); return { groupe: 'Alertes e-mail', libelle: '📧 Alerte e-mail ' + n, site: n, court: 'Alerte ' + n }; }
+  if (/^Jooble/.test(s)) { const site = (s.match(/\((.+)\)/) || [])[1]; return { groupe: 'Jooble', libelle: '🔎 Jooble' + (site ? ' · ' + site : ''), site: site || 'Jooble', court: site ? 'Jooble · ' + site : 'Jooble' }; }
+  if (o.manuel || s === 'Ajout manuel') return { groupe: 'Ajout manuel', libelle: '✍️ Ajout manuel', site: '', court: 'Ajout manuel' };
+  if (/Service Public/i.test(s)) return { groupe: 'Choisir le Service Public', libelle: '🏛️ Choisir le Service Public', site: 'Choisir le Service Public', court: 'Service Public' };
+  if (/^EURES/.test(s)) return { groupe: 'EURES', libelle: '🇪🇺 EURES', site: 'EURES', court: 'EURES' };
+  if (/France Travail/i.test(s)) return { groupe: 'France Travail', libelle: 'France Travail', site: 'France Travail', court: 'France Travail' };
+  return { groupe: s || 'Autre', libelle: s || 'Autre', site: s, court: s || 'Autre' };
+}
+// Toutes les sources d'une annonce (le robot fusionne la même offre trouvée sur plusieurs sites)
+function sourcesOffre(o) {
+  const l = [{ ...origine(o), url: o.url }];
+  for (const a of o.autresSources || []) { const x = origine(a); if (!l.some((y) => y.libelle === x.libelle)) l.push({ ...x, url: a.url }); }
+  if (o.employeurSuivi) l.push({ groupe: 'Employeurs suivis', libelle: '⭐ Employeur suivi', court: '⭐ employeur suivi', site: '', url: '' });
+  return l;
+}
+const libelleSources = (o) => { const l = sourcesOffre(o); return l.length === 1 ? l[0].libelle : l[0].libelle + ' + ' + l.slice(1).map((x) => x.court).join(' + '); };
+const lieuCourt = (l) => String(l || '').replace(/^\d{2,3}\s*-\s*/, '').toLowerCase().replace(/(^|[\s-])\S/g, (m) => m.toUpperCase()) || 'Lieu non précisé';
+
+function dessinerCarteOffres(l) {
+  carteOffres = L.map('carteOffres').setView([40, 10], 4);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(carteOffres);
+  L.circleMarker([CENTRE_DEFAUT.lat, CENTRE_DEFAUT.lng], { radius: 6, color: '#fff', weight: 2, fillColor: '#b3261e', fillOpacity: 1 }).addTo(carteOffres).bindTooltip('Bordeaux');
+  const bornes = L.latLngBounds([[CENTRE_DEFAUT.lat, CENTRE_DEFAUT.lng]]);
+  for (const o of l.filter((x) => x.lat)) {
+    const coul = o.score >= 70 ? '#2e7d4f' : o.score >= 45 ? '#1f5f8b' : '#8a8f99';
+    const bulle = document.createElement('div');
+    bornes.extend([o.lat, o.lng]);
+    bulle.innerHTML = `<b>${esc(o.intitule)}</b><br>${esc(o.entreprise)} · ${esc(lieuOffre(o))}<br><button class="btn mini pri" style="margin-top:6px">Voir l'offre</button>`;
+    bulle.querySelector('button').addEventListener('click', () => ouvrirOffre(o.id));
+    L.circleMarker([o.lat, o.lng], { radius: 8, color: '#fff', weight: 1.5, fillColor: coul, fillOpacity: 0.9 })
+      .addTo(carteOffres)
+      .bindPopup(bulle);
+  }
+  carteOffres.fitBounds(bornes, { padding: [20, 20], animate: false, maxZoom: 7 });
+}
+
+/* ----- Détail d'une offre ----- */
+function ouvrirOffre(id) {
+  const o = trouverOffre(id);
+  if (!o) return toast("Cette offre n'est plus disponible.");
+  marquerVue(id);
+  const e = etatOffre(id), c = candPourOffre(id);
+  const dist = null;
+  ouvrir(`
+    <div class="f-entete"><div><h2>${esc(o.intitule)}</h2><div class="sous">${esc(o.entreprise || 'Entreprise non précisée')} · ${DRAPEAUX[o.pays] || ''} ${esc(lieuOffre(o))}${dist != null ? ` · ${dist} km` : ''}</div>${pastillesHTML(o)}</div><button class="fermer" data-act="fermer" aria-label="Fermer">×</button></div>
+    <div class="tags">${o.typeContratLibelle || o.typeContrat ? `<span class="tag pri">${esc(o.typeContratLibelle || o.typeContrat)}</span>` : ''}${o.dureeTravail ? `<span class="tag">${esc(o.dureeTravail)}</span>` : ''}${salaireDe(o) ? `<span class="tag sal">💶 ${esc(salaireDe(o))}</span>` : ''}${o.experience ? `<span class="tag">${esc(o.experience)}</span>` : ''}<span class="tag">Publiée ${esc(ilya(o.dateCreation))}</span><span class="tag src">${esc(libelleSources(o))}</span></div>
+    ${o.typeContrat && o.typeContrat !== 'STAGE' ? '<div class="bandeau info" style="margin-top:12px">💡 Ce n’est pas annoncé comme un stage : dans ta lettre, propose de faire ce poste <b>en stage conventionné de 1 à 3 mois cet été</b> (l’IUT fournit la convention). Beaucoup d’hôtels acceptent.</div>' : ''}
+    ${o.courriel ? `<div class="sous" style="margin-top:8px">✉️ Candidature par e-mail : <a href="mailto:${esc(o.courriel)}">${esc(o.courriel)}</a></div>` : ''}
+    ${o.disparue ? '<div class="bandeau warn" style="margin-top:12px">⚠️ Cette annonce n’apparaît plus dans les recherches du robot : elle a peut-être été pourvue ou retirée (ou elle a plus d’un mois). Vérifie le lien avant de postuler.</div>' : ''}
+    <div class="actions" style="margin:14px 0">
+      ${o.url ? `<a class="btn" href="${esc(o.url)}" target="_blank" rel="noopener">${o.source === 'EURES' ? 'Voir l’annonce et postuler ↗' : 'Voir l’offre d’origine ↗'}</a>` : ''}
+      ${sourcesOffre(o).slice(1).filter((x) => x.url).map((x) => `<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">Sur ${esc(x.court)} ↗</a>`).join('')}
+      ${c ? `<button class="btn pri" data-act="ouvrirCand" data-id="${esc(c.id)}">Ma candidature (${esc(STATUTS[c.statut])})</button>` : `<button class="btn pri" data-act="postuler" data-id="${esc(id)}">✍️ Je postule : préparer ma candidature</button>`}
+      <button class="btn ${e === 'gardee' ? 'garde' : ''}" data-act="garder" data-id="${esc(id)}" data-reouvrir="1">${e === 'gardee' ? '★ Gardée' : '☆ Garder'}</button>
+      <button class="btn" data-act="ecarter" data-id="${esc(id)}" data-fermer="1">${e === 'ecartee' ? 'Remettre' : 'Écarter'}</button>
+    </div>
+    <div class="desc">${surligner(mettreEnPage(String(o.description || '').replace(/\(Extrait de l.annonce : /, '(Extrait de l’annonce, ').replace(/&#0*39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\((.+?) : annonce reçue par alerte e-mail\.\)/, '(Annonce reçue par alerte e-mail $1.)')))}</div>
+    ${o.entrepriseDescription ? `<div class="section"><h3>L'entreprise</h3><div class="sous" style="white-space:pre-line">${esc(o.entrepriseDescription)}</div></div>` : ''}
+  `);
+}
+
+/* ----- Écarter une annonce : pourquoi ? ----- */
+const sansGenre = (t) => String(t || '').replace(/\((?:[hfx]\s*\/\s*)+[hfx]\)|\b[hfx]\s*\/\s*[hfx](?:\s*\/\s*[hfx])?\b|\(f\/h\/d\)|\bcdi\b|\bcdd\b|-\s*bordeaux.*$/gi, '').replace(/\s{2,}/g, ' ').replace(/[\s\-–(]+$/, '').trim();
+// Mots significatifs d'un intitulé, pour les cases de la fenêtre « Pourquoi écarter ? »
+const MOTS_OUTILS = new Set(['de', 'des', 'du', 'la', 'le', 'les', 'en', 'et', 'au', 'aux', 'un', 'une', 'pour', 'dans', 'sur', 'avec', 'par', 'ou', 'chez', 'son', 'sa', 'ses', 'h', 'f', 'x', 'hf', 'fh', 'e', 'cdi', 'cdd', 'temps', 'plein', 'partiel', 'bordeaux', 'gironde', 'mairie', 'ville', 'commune']);
+function motsIntitule(t) {
+  const vus = new Set();
+  return sansGenre(t).toLowerCase().replace(/\(.*?\)/g, ' ').split(/[^a-zà-ÿ0-9']+/i)
+    .map((m) => m.replace(/^[ldj]'/, '')).filter((m) => m.length >= 3 && !MOTS_OUTILS.has(norm(m)) && !vus.has(norm(m)) && vus.add(norm(m))).slice(0, 10);
+}
+function nbAvecMot(m, sauf) {
+  const n = norm(m);
+  return toutesOffres().filter((x) => x.id !== sauf && x.score >= 0 && dansZone(x) && norm(x.intitule).includes(n)).length;
+}
+function ouvrirEcarter(id) {
+  const o = trouverOffre(id); if (!o) return;
+  const src = sourcesOffre(o)[0];
+  const partiel = norm(o.dureeTravail).includes('partiel');
+  const opt = (cle, texte, extra = '') => `<label class="metier"><input type="checkbox" data-raison="${cle}"><span>${texte}${extra}</span></label>`;
+  ouvrir(`
+    <div class="f-entete"><div><h2>Pourquoi écarter cette annonce ?</h2><div class="sous">${esc(o.intitule)} · ${esc(o.entreprise || 'Entreprise non précisée')}</div></div><button class="fermer" data-act="fermer">×</button></div>
+    <p class="hint" style="margin-top:0">Coche ce qui ne te va pas : les annonces qui ont le même défaut ne seront plus affichées, ni récupérées par le robot. Tout se modifie dans Réglages → « Ce que je ne veux plus voir ».</p>
+    <div class="metier" style="display:block;cursor:default">
+      <div style="font-weight:700;margin-bottom:6px">Ces mots de l’intitulé ne m’intéressent pas</div>
+      <div class="cases-mots">${motsIntitule(o.intitule).map((m) => `<label class="mot"><input type="checkbox" data-mot="${esc(m)}"> ${esc(m)} <span class="sous">(${nbAvecMot(m, o.id)} autre${nbAvecMot(m, o.id) > 1 ? 's' : ''})</span></label>`).join('')}</div>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:10px 0 0"><input type="checkbox" data-raison="metier" style="width:auto"> ou l’expression entière :</label>
+      <input id="exMots" value="${esc(sansGenre(o.intitule).toLowerCase())}" style="margin-top:6px;width:100%" oninput="document.querySelector('[data-raison=metier]').checked = true">
+      <p class="hint">Le chiffre indique combien d’autres annonces des pays choisis seraient masquées.</p>
+    </div>
+    ${o.entreprise ? opt('employeur', `Je ne veux pas travailler chez <b>${esc(o.entreprise)}</b>`) : ''}
+    ${o.typeContrat && o.typeContrat !== 'STAGE' ? opt('contrat', `Pas de contrat <b>${esc(CONTRATS[o.typeContrat] || o.typeContrat)}</b>`) : ''}
+    ${partiel ? opt('partiel', 'Pas de <b>temps partiel</b>') : ''}
+    ${o.pays ? opt('pays', `Pas ce pays : ne plus voir les annonces de <b>${DRAPEAUX[o.pays] || ''} ${esc(nomPays(o.pays))}</b>`) : ''}
+    ${src.groupe === 'Jooble' && src.site !== 'Jooble' ? opt('site', `Ne plus montrer les annonces du site <b>${esc(src.site)}</b>`) : ''}
+    ${opt('autre', 'Autre raison (juste écarter cette annonce)')}
+    <div class="actions" style="margin-top:14px">
+      <button class="btn pri" data-act="confirmerEcarter" data-id="${esc(id)}">Écarter</button>
+      <button class="btn" data-act="fermer">Annuler</button>
+    </div>`);
+}
+function confirmerEcarter(id) {
+  const o = trouverOffre(id); if (!o) return fermer();
+  const coche = (k) => !!document.querySelector(`[data-raison="${k}"]:checked`);
+  const p = S.profil, avant = toutesOffres().filter((x) => x.score >= 0 && dansZone(x)).length;
+  const ajouterListe = (champ, val) => { const l = String(p[champ] || '').split(',').map((x) => x.trim()).filter(Boolean); if (val && !l.some((x) => norm(x) === norm(val))) l.push(val); p[champ] = l.join(', '); };
+  const regles = [];
+  for (const el of document.querySelectorAll('[data-mot]:checked')) { ajouterListe('exclure', el.dataset.mot); regles.push(`mot « ${el.dataset.mot} »`); }
+  if (coche('metier')) { const m = ($('#exMots')?.value || '').trim().toLowerCase(); if (m.length >= 3) { ajouterListe('exclure', m); regles.push(`intitulé « ${m} »`); } }
+  if (coche('employeur') && o.entreprise) { ajouterListe('exclEmployeurs', o.entreprise.trim()); regles.push(o.entreprise.trim()); }
+  if (coche('contrat') && o.typeContrat) { p.exclContrats = [...new Set([...(p.exclContrats || []), o.typeContrat])]; regles.push(CONTRATS[o.typeContrat] || o.typeContrat); }
+  if (coche('partiel')) { p.exclPartiel = true; regles.push('temps partiel'); }
+  if (coche('site')) { const st = sourcesOffre(o)[0].site; p.exclSites = [...new Set([...(p.exclSites || []), st])]; regles.push('site ' + st); }
+  if (coche('pays') && o.pays) { S.zone.pays = paysChoisis().filter((c) => c !== o.pays); regles.push('pays ' + nomPays(o.pays)); }
+  trier(id, 'ecartee');
+  if (regles.length) enregistrer({ reglages: true });
+  fermer(); rendre();
+  const masquees = Math.max(0, avant - 1 - toutesOffres().filter((x) => x.score >= 0 && dansZone(x)).length);
+  toast(regles.length ? `Écartée. Règle ajoutée : ${regles.join(', ')}.${masquees ? ` ${masquees} autre${masquees > 1 ? 's' : ''} annonce${masquees > 1 ? 's' : ''} masquée${masquees > 1 ? 's' : ''}.` : ''}` : 'Annonce écartée.', 7000);
+  if (regles.length) planifierExclusionsDepot();
+}
+// Les règles sont aussi transmises au robot (config.json) pour qu'il ne récupère plus ces annonces
+function planifierExclusionsDepot() { if (!D.ghJeton) return; clearTimeout(window._exT); window._exT = setTimeout(envoyerExclusionsDepot, 3000); }
+async function envoyerExclusionsDepot() {
+  const p = S.profil, r = depotGitHub();
+  const ex = { mots: motsListe(p.exclure), employeurs: motsListe(p.exclEmployeurs), contrats: p.exclContrats || [], tempsPartiel: !!p.exclPartiel, sites: p.exclSites || [] };
+  try {
+    const f = await gh(`/repos/${r}/contents/config.json`);
+    const cfg = JSON.parse(new TextDecoder().decode(deb64(f.content.replace(/\s/g, ''))));
+    if (JSON.stringify(cfg.exclusions || {}) === JSON.stringify(ex)) return;
+    cfg.exclusions = ex;
+    await gh(`/repos/${r}/contents/config.json`, { method: 'PUT', body: JSON.stringify({ message: 'Exclusions mises à jour depuis l’appli', content: b64(new TextEncoder().encode(JSON.stringify(cfg, null, 2) + '\n')), sha: f.sha }) });
+    journalDev('info', 'Exclusions transmises au robot (config.json)');
+  } catch (e) { console.warn('Exclusions non transmises au robot :', e.message); journalDev('erreur', 'Exclusions non transmises : ' + e.message); }
+}
+function oterRegle(type, v) {
+  const p = S.profil;
+  const oter = (champ) => { p[champ] = String(p[champ] || '').split(',').map((x) => x.trim()).filter((x) => x && x !== v).join(', '); };
+  if (type === 'mot') oter('exclure');
+  if (type === 'employeur') oter('exclEmployeurs');
+  if (type === 'contrat') p.exclContrats = (p.exclContrats || []).filter((x) => x !== v);
+  if (type === 'partiel') p.exclPartiel = false;
+  if (type === 'site') p.exclSites = (p.exclSites || []).filter((x) => x !== v);
+  enregistrer({ reglages: true }); planifierExclusionsDepot(); rendre();
+}
+function carteExclusionsHTML() {
+  const p = S.profil;
+  const puce = (type, v, texte) => `<span class="tag">${esc(texte)} <button class="lien-x" data-act="oterRegle" data-type="${type}" data-v="${esc(v)}" title="Retirer">✕</button></span>`;
+  const l = [
+    ...String(p.exclure || '').split(',').map((x) => x.trim()).filter(Boolean).map((m) => puce('mot', m, `Intitulé : ${m}`)),
+    ...String(p.exclEmployeurs || '').split(',').map((x) => x.trim()).filter(Boolean).map((m) => puce('employeur', m, `Employeur : ${m}`)),
+    ...(p.exclContrats || []).map((c) => puce('contrat', c, `Contrat : ${CONTRATS[c] || c}`)),
+    ...(p.exclPartiel ? [puce('partiel', '1', 'Temps partiel')] : []),
+    ...(p.exclSites || []).map((st) => puce('site', st, `Site : ${st}`)),
+  ];
+  return `<div class="carte" id="carteExclusions"><h2>Ce que je ne veux plus voir</h2>
+      <p class="note" style="margin-top:0">Règles ajoutées en écartant des annonces. Ces annonces ne sont plus affichées ni récupérées par le robot. Appuie sur ✕ pour retirer une règle.</p>
+      <div class="tags">${l.join('') || '<span class="note">Aucune règle pour l’instant.</span>'}</div>
+    </div>`;
+}
+
+/* ----- Ajout manuel ----- */
+function ouvrirAjout(pre = null) {
+  ouvrir(`
+    <div class="f-entete"><div><h2>Ajouter une offre</h2><div class="sous">Pour une offre vue sur LinkedIn, Indeed, Welcome to the Jungle, le site d'une entreprise…</div></div><button class="fermer" data-act="fermer">×</button></div>
+    <label>Colle ici le lien ou le partage de l'offre</label>
+    <textarea id="mColle" rows="2" placeholder="Sur Indeed : bouton Partager → Copier, ou copie l'adresse de la page"></textarea>
+    <p class="hint">L'appli remplit les champs ci-dessous à partir de ce que tu colles : vérifie-les.</p>
+    <label>Lien de l'offre</label><input id="mUrl" type="url" placeholder="https://…">
+    <div class="grille2">
+      <div><label>Intitulé du poste *</label><input id="mTitre"></div>
+      <div><label>Entreprise</label><input id="mEnt"></div>
+      <div><label>Pays</label><select id="mPays"><option value="">—</option>${Object.entries(paysDispo()).map(([c, n]) => `<option value="${esc(c)}">${DRAPEAUX[c] || ''} ${esc(n)}</option>`).join('')}<option value="autre">Autre pays</option></select></div>
+      <div><label>Ville ou île</label><input id="mVille" placeholder="ex. St Julian's, Santorin, Tenerife"></div>
+      <div><label>Contrat</label><select id="mContrat"><option value="">—</option>${Object.entries(CONTRATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
+      <div><label>Salaire</label><input id="mSal" placeholder="facultatif"></div>
+    </div>
+    <label>Texte de l'offre</label><textarea id="mDesc" rows="8" placeholder="Copie-colle ici le texte de l'annonce : il servira à rédiger la lettre de motivation."></textarea>
+    <div class="actions"><button class="btn pri" data-act="enregistrerAjout">Ajouter</button></div>
+  `);
+  $('#mColle').addEventListener('input', (e) => analyserCollage(e.target.value));
+  if (pre) {
+    const contrat = { CDI: 'CDI', CDD: 'CDD', 'Intérim': 'MIS', Saisonnier: 'SAI' }[pre.c] || '';
+    $('#mUrl').value = pre.u || ''; $('#mTitre').value = (pre.t || '').trim(); $('#mEnt').value = (pre.e || '').trim();
+    $('#mVille').value = (pre.v || '').replace(/^\d{5}\s+/, '').replace(/\(\d{2,3}\)/, '').trim();
+    $('#mContrat').value = contrat; $('#mSal').value = (pre.s || '').trim(); $('#mDesc').value = (pre.d || '').trim();
+    $('#mColle').closest('label')?.remove();
+    toast('Offre reçue : vérifie puis appuie sur « Ajouter ».', 4000);
+  } else setTimeout(() => $('#mColle').focus(), 50);
+}
+/* Bouton à glisser dans la barre de favoris : sur une offre (Indeed ou autre), il envoie
+   le poste, l'entreprise, la ville et le texte complet de l'annonce à l'appli. */
+function codeFavori() {
+  const appli = location.origin + location.pathname;
+  const f = () => {
+    const q = (s) => document.querySelector(s), t = (s) => ((q(s) || {}).innerText || '').trim(), m = (p) => (q('meta[property="' + p + '"]') || {}).content || '';
+    const ind = /indeed\./.test(location.host), p = new URLSearchParams(location.search), k = p.get('jk') || p.get('vjk');
+    const og = m('og:title').split(/\s+-\s+/), sel = String(getSelection()).trim(), corps = document.body.innerText;
+    const md = t('[data-testid=company-info-metadata]').split('\n').map((x) => x.trim()).filter((x) => x && x !== '·' && !/^[0-9]+([.,][0-9])?$/.test(x));
+    const o = {
+      u: ind && k ? 'https://fr.indeed.com/viewjob?jk=' + k : location.href,
+      t: t('[data-testid=vj-job-title]') || t('[data-testid=jobsearch-JobInfoHeader-title]') || t('h1') || og[0] || document.title,
+      e: t('[data-testid=inlineHeader-companyName]') || md[0] || (ind ? m('og:description') : m('og:site_name')),
+      v: t('[data-testid=inlineHeader-companyLocation]') || (md.length > 1 ? md[md.length - 1] : '') || (ind ? og[1] || '' : ''),
+      c: (corps.match(/\b(CDI|CDD|Intérim|Saisonnier)\b/) || [''])[0],
+      s: (corps.match(/(De |À partir de |Jusqu'à )?[0-9][0-9\s\u00a0\u202f.,]* € (à [0-9][0-9\s\u00a0\u202f.,]* € )?par (an|mois|heure|jour)/) || [''])[0],
+      d: (sel || t('#jobDescriptionText') || t('.simple-job-description-html') || t('[data-testid=jobsearch-JobComponent-description]') || t('article') || t('main')).slice(0, 12000),
+    };
+    window.open('APPLI#ajout=' + encodeURIComponent(JSON.stringify(o)), '_blank');
+  };
+  return 'javascript:(' + f.toString().replace('APPLI', appli) + ')()';
+}
+const SITES = { 'indeed.': 'Indeed', 'francetravail.': 'France Travail', 'linkedin.': 'LinkedIn', 'hellowork.': 'Hellowork', 'welcometothejungle.': 'Welcome to the Jungle', 'apec.': 'Apec', 'monster.': 'Monster', 'jobteaser.': 'JobTeaser', 'leboncoin.': 'Leboncoin', 'mobmi.interieur.': 'Ministère de l’Intérieur' };
+function siteDe(url) { const h = (() => { try { return new URL(url).hostname; } catch { return ''; } })(); const k = Object.keys(SITES).find((x) => h.includes(x)); return k ? SITES[k] : (h ? h.replace(/^www\./, '') : ''); }
+function analyserCollage(texte) {
+  const url = (texte.match(/https?:\/\/[^\s<>"]+/) || [''])[0];
+  if (url && !$('#mUrl').value) $('#mUrl').value = url;
+  let reste = texte.replace(url, ' ')
+    .replace(/(découvrez|regardez|check out)( cette| this)? (offre|job|annonce)[^:]*:?/gi, ' ')
+    .replace(/\b(sur|on) (indeed|linkedin|hellowork)\b/gi, ' ')
+    .replace(/[\s]+$/g, '').trim();
+  const morceaux = reste.split(/\s+[-–|•]\s+|\n+/).map((x) => x.trim()).filter((x) => x.length > 1);
+  const [titre, ent, ville] = morceaux;
+  if (titre && !$('#mTitre').value) $('#mTitre').value = titre;
+  if (ent && !$('#mEnt').value) $('#mEnt').value = ent;
+  if (ville && !$('#mVille').value) $('#mVille').value = ville.replace(/\(\d{2,3}\)/, '').trim();
+}
+async function geocoder(q) {
+  const urls = [`https://data.geopf.fr/geocodage/search?q=${encodeURIComponent(q)}&limit=1`, `https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(q)}&limit=1`];
+  for (const u of urls) {
+    try {
+      const r = await fetch(u); if (!r.ok) continue;
+      const f = (await r.json()).features?.[0];
+      if (f) return { lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], libelle: f.properties.label };
+    } catch { /* essai suivant */ }
+  }
+  return null;
+}
+async function enregistrerAjout() {
+  const titre = $('#mTitre').value.trim();
+  if (!titre) return toast("Indique au moins l'intitulé du poste.");
+  const lien = $('#mUrl').value.trim();
+  const deja = lien && S.manuelles.find((x) => !x.supprime && x.url === lien);
+  if (deja) { fermer(); toast('Cette offre est déjà dans ta liste.'); return; }
+  const ville = $('#mVille').value.trim(), codePays = $('#mPays').value === 'autre' ? '' : $('#mPays').value;
+  const g = PAYS_COORD[codePays] ? { lat: PAYS_COORD[codePays][0], lng: PAYS_COORD[codePays][1] } : null;
+  const o = {
+    id: 'M' + uid(), source: siteDe($('#mUrl').value.trim()) || 'Ajout manuel', manuel: true, intitule: titre, entreprise: $('#mEnt').value.trim(),
+    description: $('#mDesc').value.trim(), lieu: [ville, codePays ? nomPays(codePays) : ''].filter(Boolean).join(', '), pays: codePays, lat: g?.lat || null, lng: g?.lng || null,
+    typeContrat: $('#mContrat').value, salaire: $('#mSal').value.trim(), url: lien, dateCreation: maintenant(), maj: maintenant(),
+  };
+  S.manuelles.push(o);
+  S.offres[o.id] = { etat: 'gardee', vue: maintenant(), m: maintenant() };
+  noter('vue', o.id); noter('gardee', o.id);
+  enregistrer(); fermer();
+  toast('Offre ajoutée dans « Gardées ».');
+  filtres.liste = OFFRES.length ? 'gardee' : 'toutes'; rendre();
+}
+
+/* ================= CANDIDATURES ================= */
+function creerCandidature(idOffre) {
+  const o = trouverOffre(idOffre);
+  if (!o) return;
+  const { dist, score, ...instantane } = o;
+  const c = { id: 'C' + uid(), offreId: idOffre, offre: instantane, statut: 'a_envoyer', creee: maintenant(), maj: maintenant(), dateEnvoi: '', relances: [], dateEntretien: '', notes: '', lettre: '', preparation: '' };
+  S.candidatures.push(c);
+  const x = S.offres[idOffre] || {};
+  S.offres[idOffre] = { ...x, etat: 'gardee', vue: x.vue || maintenant(), m: maintenant() };
+  noter('gardee', idOffre);
+  enregistrer();
+  ouvrirCandidature(c.id);
+}
+function vueCandidatures() {
+  const cs = candidaturesActives();
+  const parCol = Object.fromEntries(COLONNES.map((k) => [k.id, cs.filter((c) => k.statuts.includes(c.statut)).sort((a, b) => (b.maj || '').localeCompare(a.maj || ''))]));
+  const relances = cs.filter(aRelancer);
+  $('#vue').innerHTML = `
+    <div class="entete"><div><h1>Candidatures</h1><div class="sous">${cs.length} au total · ${parCol.envoyee.length} en attente de réponse</div></div></div>
+    ${relances.length ? `<div class="bandeau warn">⏰ ${relances.length === 1 ? '1 candidature à relancer' : relances.length + ' candidatures à relancer'} (envoyées depuis plus de ${S.relanceJours} jours sans nouvelle).</div>` : ''}
+    <div class="chips" id="chipsCol" style="margin-bottom:10px">${COLONNES.map((k) => `<button class="chip ${filtres.colonne === k.id ? 'on' : ''}" data-act="colonne" data-v="${k.id}">${k.titre}<span class="n">${parCol[k.id].length}</span></button>`).join('')}</div>
+    <div class="kanban">
+      ${COLONNES.map((k) => `<section class="col ${filtres.colonne === k.id ? 'active' : ''}"><h2><span>${k.titre}</span><span>${parCol[k.id].length}</span></h2>
+        ${parCol[k.id].map(carteCandHTML).join('') || `<div class="vide" style="padding:18px 6px;font-size:14px">${k.id === 'a_envoyer' ? 'Depuis une offre, appuie sur « Je postule ».' : '—'}</div>`}
+      </section>`).join('')}
+    </div>`;
+  if (window.matchMedia('(min-width:900px)').matches) $('#chipsCol').style.display = 'none';
+}
+function carteCandHTML(c) {
+  const o = c.offre || {}, rel = aRelancer(c);
+  let info = '';
+  if (c.statut === 'a_envoyer') info = `Créée ${ilya(c.creee)}${c.lettre ? ' · lettre prête' : ''}`;
+  else if (c.statut === 'envoyee') info = `Envoyée ${ilya(c.dateEnvoi)}${(c.relances || []).length ? ` · relancée ${ilya(derniereAction(c))}` : ''}`;
+  else if (c.statut === 'entretien') info = c.dateEntretien ? `Entretien ${fmtDateHeure(c.dateEntretien)}` : 'Date d’entretien à saisir';
+  else info = STATUTS[c.statut];
+  return `<div class="cand ${rel ? 'relance' : ''} ${c.statut === 'entretien' ? 'entretien' : ''}" data-act="ouvrirCand" data-id="${esc(c.id)}">
+    <h3 style="font-size:15px">${esc(o.intitule)}</h3>
+    <div class="o-meta">${esc(o.entreprise || '')}${o.lieu ? ' · ' + esc(lieuCourt(o.lieu)) : ''}</div>
+    <div class="tags">${rel ? '<span class="tag warn">À relancer</span>' : ''}${c.statut === 'a_envoyer' && annonceRetiree(c) ? '<span class="tag warn">⚠️ Annonce plus en ligne ?</span>' : ''}<span class="tag">${esc(info)}</span>${c.statut === 'positive' ? '<span class="tag ok">🎉</span>' : ''}</div>
+  </div>`;
+}
+function annonceRetiree(c) {
+  if (!OFFRES.length || !c.offreId || String(c.offreId).startsWith('M') || String(c.offreId).startsWith('LBB') || c.offre?.manuel || c.offre?.spontanee) return false;
+  return !OFFRES.some((o) => o.id === c.offreId);
+}
+function trouverCand(id) { return S.candidatures.find((c) => c.id === id); }
+function ouvrirCandidature(id) {
+  const c = trouverCand(id); if (!c) return;
+  const o = c.offre || {};
+  const modeClaude = D.claudeCle ? 'Rédiger avec Claude' : 'Préparer dans Claude';
+  ouvrir(`
+    <div class="f-entete"><div><h2>${esc(o.intitule)}</h2><div class="sous">${esc(o.entreprise || '')}${o.lieu ? ' · ' + esc(lieuCourt(o.lieu)) : ''}</div></div><button class="fermer" data-act="fermer">×</button></div>
+    <div class="actions" style="margin-top:0">
+      ${o.url ? `<a class="btn" href="${esc(o.url)}" target="_blank" rel="noopener">Page de l'offre / postuler ↗</a>` : ''}
+      <button class="btn" data-act="voirOffre" data-id="${esc(c.offreId)}">Relire l'annonce</button>
+    </div>
+    <div class="section">
+      <h3>Où en est-on ?</h3>
+      <div class="statuts">${Object.entries(STATUTS).map(([k, v]) => `<button class="chip ${c.statut === k ? 'on' : ''}" data-act="statut" data-id="${esc(c.id)}" data-v="${k}">${v}</button>`).join('')}</div>
+      <div class="grille2">
+        <div><label>Date d'envoi</label><input type="date" data-champ="dateEnvoi" value="${esc(c.dateEnvoi ? jour(c.dateEnvoi) : '')}"></div>
+        <div><label>Date de l'entretien</label><input type="datetime-local" data-champ="dateEntretien" value="${esc(c.dateEntretien || '')}"></div>
+      </div>
+      ${c.statut === 'envoyee' ? `<div class="actions" style="align-items:center"><button class="btn ${aRelancer(c) ? 'pri' : ''}" data-act="relancer" data-id="${esc(c.id)}">📞 J'ai relancé aujourd'hui</button><span class="sous">${(c.relances || []).length ? `${c.relances.length} relance(s), la dernière ${ilya(c.relances.slice(-1)[0])}` : aRelancer(c) ? 'Pas de nouvelles : c’est le bon moment pour relancer.' : `Relance conseillée à partir du ${fmtDate(new Date(new Date(c.dateEnvoi).getTime() + S.relanceJours * 864e5), { day: 'numeric', month: 'long' })}.`}</span></div>` : ''}
+    </div>
+    <div class="section">
+      <h3>Lettre de motivation <span class="sous" style="font-weight:500">${c.lettre ? 'à relire et ajuster' : ''}</span></h3>
+      <textarea rows="${c.lettre ? 16 : 5}" data-champ="lettre" placeholder="La lettre apparaîtra ici. Tu peux aussi l'écrire ou la coller directement.">${esc(c.lettre)}</textarea>
+      <div class="actions">
+        <button class="btn pri" data-act="claude" data-type="lettre" data-id="${esc(c.id)}">✨ ${modeClaude}</button>
+        <button class="btn" data-act="copier" data-champ="lettre">Copier</button>
+        <button class="btn" data-act="imprimer" data-id="${esc(c.id)}">Imprimer / PDF</button>
+      </div>
+      ${!S.profil.cv ? '<p class="hint">💡 Importe ton CV dans Réglages : la lettre sera bien plus personnalisée.</p>' : ''}
+    </div>
+    <div class="section">
+      <h3>Préparation de l'entretien</h3>
+      <textarea rows="${c.preparation ? 16 : 4}" data-champ="preparation" placeholder="Présentation de l'entreprise, questions probables et réponses, questions à poser…">${esc(c.preparation)}</textarea>
+      <div class="actions">
+        <button class="btn pri" data-act="claude" data-type="preparation" data-id="${esc(c.id)}">✨ ${D.claudeCle ? 'Préparer avec Claude' : 'Préparer dans Claude'}</button>
+        <button class="btn" data-act="copier" data-champ="preparation">Copier</button>
+      </div>
+    </div>
+    <div class="section">
+      <h3>Notes</h3>
+      <textarea rows="3" data-champ="notes" placeholder="Nom du recruteur, échange téléphonique, salaire évoqué…">${esc(c.notes)}</textarea>
+    </div>
+    <div class="actions" style="justify-content:space-between;margin-top:14px">
+      <span class="sous">Créée le ${fmtDate(c.creee, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+      <button class="btn bad mini" data-act="supprimerCand" data-id="${esc(c.id)}">Supprimer</button>
+    </div>
+  `);
+  const f = $('#fenetre');
+  f.dataset.cand = c.id;
+  f.querySelectorAll('[data-champ]').forEach((el) => {
+    if (el.tagName === 'BUTTON') return;
+    el.addEventListener(el.type === 'date' || el.type === 'datetime-local' ? 'change' : 'input', () => {
+      const v = el.value;
+      if (el.dataset.champ === 'dateEnvoi') {
+        c.dateEnvoi = v ? new Date(v + 'T12:00:00').toISOString() : '';
+        const ev = S.journal.find((x) => x.t === 'envoi' && x.id === c.id);
+        if (ev && c.dateEnvoi) ev.d = c.dateEnvoi;
+        if (c.dateEnvoi && c.statut === 'a_envoyer') changerStatut(c, 'envoyee', false);
+      }
+      else c[el.dataset.champ] = v;
+      if (el.dataset.champ === 'dateEntretien' && v && c.statut !== 'entretien' && c.statut !== 'positive' && c.statut !== 'negative') { changerStatut(c, 'entretien', false); }
+      c.maj = maintenant();
+      clearTimeout(window._candT); window._candT = setTimeout(() => enregistrer(), 600);
+    });
+  });
+}
+function changerStatut(c, statut, rafraichir = true) {
+  c.statut = statut; c.maj = maintenant();
+  if (statut === 'envoyee') { if (!c.dateEnvoi) c.dateEnvoi = maintenant(); noter('envoi', c.id, c.dateEnvoi); }
+  if (statut === 'entretien') { if (!c.dateEnvoi) { c.dateEnvoi = maintenant(); noter('envoi', c.id); } noter('entretien', c.id); }
+  enregistrer();
+  if (rafraichir) { ouvrirCandidature(c.id); if (vueCourante === 'candidatures') vueCandidatures(); }
+}
+
+/* ----- Claude : lettre et préparation d'entretien ----- */
+// Langue de la lettre : anglais par défaut à l'étranger ; français si l'annonce est en français
+function langueLettre(o) {
+  if (o.langueLettre) return o.langueLettre;
+  if (o.langue === 'fr' || o.pays === 'fr') return 'français';
+  if (o.langue === 'es') return 'espagnol (ou anglais si tu préfères)';
+  return 'anglais';
+}
+const CONTEXTE_STAGE = `Contexte : ${'${prenom}'} est étudiante en 1re année de BUT Techniques de commercialisation (IUT de Bordeaux). Elle doit faire un stage obligatoire à l'étranger cet été, de 1 à 3 mois entre le 8 juin et le 22 août 2027, idéalement rémunéré, dans la vente, le marketing, la communication ou l'hôtellerie. Le stage est encadré par une convention de stage fournie par l'IUT.`;
+function promptPour(type, c) {
+  const o = c.offre || {}, p = S.profil, prenom = p.prenom || 'la candidate';
+  const contexte = CONTEXTE_STAGE.replace('${prenom}', prenom), langue = langueLettre(o);
+  const offre = `INTITULÉ : ${o.intitule}\nENTREPRISE : ${o.entreprise || 'non précisée'}\nLIEU : ${lieuOffre(o)}\nCONTRAT : ${o.typeContratLibelle || o.typeContrat || 'non précisé'} ${o.dureeTravail ? '— ' + o.dureeTravail : ''}\n\nANNONCE :\n${o.description || '(texte non fourni)'}\n${o.entrepriseDescription ? '\nPRÉSENTATION DE L’ENTREPRISE DANS L’ANNONCE :\n' + o.entrepriseDescription : ''}${o.url ? '\nLIEN : ' + o.url : ''}`;
+  const cv = p.cv ? `\n\nCV DE ${prenom.toUpperCase()} :\n${p.cv}` : `\n\n(CV non fourni : laisse des [crochets] là où il faut des éléments de parcours.)`;
+  const atouts = p.atouts ? `\n\nCE QUE ${prenom.toUpperCase()} VEUT METTRE EN AVANT :\n${p.atouts}` : '';
+  if (type === 'lettre' && o.spontanee) {
+    return `Tu aides ${prenom} à envoyer une candidature spontanée à l'entreprise ci-dessous, qui n'a publié aucune offre mais qui, d'après La Bonne Boîte (France Travail), envisage de recruter dans les 6 prochains mois. Rédige une lettre de candidature spontanée en français, à la première personne, sobre et chaleureuse, de 200 à 300 mots.
+
+Règles :
+- Pas de coordonnées ni d'en-tête : commence par « Objet : Candidature spontanée – … », puis « Madame, Monsieur, », le corps, une formule de politesse et le prénom « ${prenom} ».
+- Montre que la candidature est ciblée : relie le secteur de l'entreprise au parcours. Si tu connais cette entreprise, utilise ce que tu sais et signale entre [crochets] ce qui est à vérifier.
+- Propose 2 ou 3 apports concrets tirés du CV, puis un court échange ou un entretien.
+- N'invente aucune expérience : uniquement le CV ; les informations manquantes entre [crochets].
+- Réponds uniquement avec la lettre.
+
+=== ENTREPRISE ===
+${offre}${cv}${atouts}`;
+  }
+  if (type === 'lettre') {
+    return `Tu aides ${prenom} à postuler à l'offre ci-dessous. ${contexte}
+
+Rédige une lettre de motivation (cover letter) en ${langue}, à la première personne, sobre, chaleureuse et naturelle pour une étudiante de 19-20 ans, de 220 à 320 mots.
+
+Règles :
+- Pas de coordonnées ni d'en-tête : commence par l'objet (« Subject: … » en anglais), puis la formule d'appel (« Dear Hiring Manager, » en anglais, ou le nom du contact s'il est dans l'annonce), le corps, une formule de politesse et le prénom « ${prenom} » à la fin.
+- Trois paragraphes : pourquoi cette entreprise, ce poste et ce pays ; ce que j'apporte, avec 2 ou 3 exemples concrets tirés du CV qui répondent aux missions de l'annonce ; mes dates (stage de 1 à 3 mois entre le 8 juin et le 22 août 2027, dates exactes entre [crochets]) et la convention de stage de l'IUT, puis proposition d'un entretien en visio.
+- ${o.typeContrat && o.typeContrat !== 'STAGE' ? "L'annonce n'est pas un stage : propose poliment de faire ce poste en stage conventionné pendant l'été." : "C'est une offre de stage : reprends ses dates et missions."}
+- Niveau de langue : correct et simple, pas de tournures trop sophistiquées qu'une étudiante n'emploierait pas.
+- N'invente aucune expérience, diplôme ni chiffre : utilise uniquement le CV. S'il manque une information, mets-la entre [crochets] pour que je la complète.
+- Pas de formules creuses (« je me permets de », « dynamique et motivée ») ni de répétition de l'annonce mot pour mot.
+- Réponds uniquement avec la lettre, sans commentaire avant ou après.
+
+=== OFFRE ===
+${offre}${cv}${atouts}`;
+  }
+  return `Prépare ${prenom} à un entretien (souvent en visio et en anglais) pour le stage ci-dessous. ${contexte}
+Réponds en français pour les explications, mais écris les questions probables et les pistes de réponse dans la langue de l'entretien (${langue}). Sois concis, avec ces parties et des titres simples (texte brut, sans tableau) :
+
+1. L'ENTREPRISE EN BREF — activité, taille, actualité, valeurs : ce que dit l'annonce, complété par ce que tu sais ou trouves sur elle. Signale clairement ce qui est à vérifier.
+2. LE POSTE EN 3 POINTS — ce que le recruteur cherche vraiment.
+3. 8 QUESTIONS PROBABLES — pour chacune, une piste de réponse courte appuyée sur le CV (sans rien inventer).
+4. LA QUESTION PIÈGE — comment présenter les points faibles ou les trous éventuels du parcours.
+5. 4 QUESTIONS À POSER AU RECRUTEUR.
+6. CHECK-LIST DE LA VEILLE — connexion visio, CV en anglais sous la main, dates de stage, questions sur le logement et la rémunération.
+
+=== OFFRE ===
+${offre}${cv}${atouts}`;
+}
+// Sans clé API : la consigne est copiée et un encadré guide pas à pas (un vrai lien marche partout,
+// même dans l'appli installée sur l'écran d'accueil où l'ouverture automatique est souvent bloquée).
+const CONSIGNES = {};
+async function copierTexte(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch {
+    const z = document.createElement('textarea'); z.value = t; z.style.position = 'fixed'; z.style.opacity = '0'; document.body.appendChild(z); z.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch {} z.remove(); return ok;
+  }
+}
+// Ouvre l'application Claude (Mac / PC) avec la consigne déjà écrite, grâce au lien claude://.
+// Sur iPhone / Android, le lien https ouvre l'application Claude si elle est installée.
+const SUR_ORDI = !/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function lienClaude(prompt) {
+  const q = prompt.length <= 13500 ? '?q=' + encodeURIComponent(prompt) : '';
+  return (SUR_ORDI ? 'claude://claude.ai/new' : 'https://claude.ai/new') + q;
+}
+function ouvrirClaude(prompt) {
+  const url = lienClaude(prompt);
+  if (SUR_ORDI) location.href = url; else window.open(url, '_blank', 'noopener');
+}
+function aideClaudeHTML(cle, prompt, ou) {
+  CONSIGNES[cle] = prompt;
+  const pre = prompt.length <= 13500;
+  return `<div class="bandeau info aide-claude" id="aide-${cle}" style="margin-top:10px">
+    <b>Claude s’ouvre${pre ? ' avec la consigne déjà écrite' : ''}.</b>
+    <ol style="margin:8px 0 10px;padding-left:20px;line-height:1.7">
+      <li>${pre ? 'Vérifie la consigne dans Claude et envoie-la' : 'Colle la consigne dans Claude (⌘V) et envoie-la'} (elle est aussi copiée).</li>
+      <li>Copie la réponse de Claude et colle-la ${ou}.</li>
+    </ol>
+    <button class="btn mini" data-act="copierConsigne" data-v="${esc(cle)}">Recopier la consigne</button>
+    <a class="sous" style="margin-left:8px" href="${esc('https://claude.ai/new' + (pre ? '?q=' + encodeURIComponent(prompt) : ''))}" target="_blank" rel="noopener">L’application ne s’est pas ouverte ? Ouvrir dans le navigateur</a>
+  </div>`;
+}
+async function claude(type, id, bouton) {
+  const c = trouverCand(id); if (!c) return;
+  const prompt = promptPour(type, c);
+  if (!D.claudeCle) {
+    const ok = await copierTexte(prompt);
+    document.getElementById('aide-' + type)?.remove();
+    bouton.closest('.actions').insertAdjacentHTML('afterend', aideClaudeHTML(type, prompt, 'dans la case ci-dessus'));
+    ouvrirClaude(prompt);
+    if (!ok) toast('Copie automatique impossible : utilise « Recopier la consigne ».', 5000);
+    return;
+  }
+  const txt = bouton.innerHTML; bouton.disabled = true; bouton.innerHTML = '<span class="spin"></span> Rédaction…';
+  try {
+    const texte = await appelClaude(prompt, 2500);
+    if (c[type] && !confirm('Remplacer le texte actuel par la nouvelle version ?')) return;
+    c[type] = texte; c.maj = maintenant(); enregistrer();
+    ouvrirCandidature(c.id);
+    toast(type === 'lettre' ? 'Lettre rédigée : relis-la et complète les [crochets].' : 'Préparation prête.');
+  } catch (e) {
+    toast('Claude n’a pas répondu : ' + e.message, 5000);
+  } finally { bouton.disabled = false; bouton.innerHTML = txt; }
+}
+async function appelClaude(contenu, maxTokens = 2500) {
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': D.claudeCle, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+    body: JSON.stringify({ model: D.claudeModele || 'claude-sonnet-5-5', max_tokens: maxTokens, messages: [{ role: 'user', content: contenu }] }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error?.message || 'erreur ' + r.status);
+  return (j.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
+}
+
+/* ----- CV : import, étude par Claude, application à la recherche ----- */
+const LIBS = {
+  pdf: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+  pdfWorker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+  mammoth: 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',
+};
+const scriptsCharges = {};
+function chargerScript(url) {
+  return (scriptsCharges[url] ||= new Promise((ok, ko) => {
+    const s = document.createElement('script'); s.src = url; s.onload = ok;
+    s.onerror = () => { delete scriptsCharges[url]; ko(new Error('bibliothèque de lecture indisponible (connexion ?)')); };
+    document.head.appendChild(s);
+  }));
+}
+let fichierCV = null; // fichier brut gardé en mémoire (non enregistré) pour les CV scannés
+async function lireCV(f) {
+  const nom = f.name, ext = (nom.split('.').pop() || '').toLowerCase();
+  const buf = await f.arrayBuffer();
+  let texte = '';
+  fichierCV = null;
+  if (ext === 'pdf' || f.type === 'application/pdf') {
+    await chargerScript(LIBS.pdf);
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = LIBS.pdfWorker;
+    const doc = await window.pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
+    const pages = [];
+    for (let i = 1; i <= doc.numPages; i++) {
+      const c = await (await doc.getPage(i)).getTextContent();
+      let ligne = ''; const lignes = [];
+      for (const it of c.items) { ligne += it.str; if (it.hasEOL) { lignes.push(ligne); ligne = ''; } }
+      if (ligne) lignes.push(ligne);
+      pages.push(lignes.join('\n'));
+    }
+    texte = pages.join('\n\n');
+    fichierCV = { nom, media: 'application/pdf', b64: b64(new Uint8Array(buf)) };
+  } else if (ext === 'docx') {
+    await chargerScript(LIBS.mammoth);
+    texte = (await window.mammoth.extractRawText({ arrayBuffer: buf })).value;
+  } else if (ext === 'txt' || f.type.startsWith('text/')) {
+    texte = new TextDecoder().decode(buf);
+  } else if (f.type.startsWith('image/')) {
+    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(f.type)) throw new Error('format d’image non lu : prends une photo en JPEG ou PNG');
+    fichierCV = { nom, media: f.type, b64: b64(new Uint8Array(buf)), image: true };
+  } else if (ext === 'doc') {
+    throw new Error('ancien format .doc : enregistre-le en .docx ou en PDF depuis Word');
+  } else throw new Error('format non pris en charge (PDF, .docx, .txt ou photo)');
+  texte = texte.replace(/[ \t]+\n/g, '\n').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  return { nom, texte };
+}
+async function importerCV(e) {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  const st = $('#etatCV'); st.innerHTML = '<span class="spin"></span> Lecture du CV…';
+  try {
+    const r = await lireCV(f);
+    if (r.texte.length > 80) {
+      S.profil.cv = r.texte; S.profil.cvFichier = { nom: r.nom, date: maintenant() };
+      enregistrer({ reglages: true }); rendre();
+      toast('CV importé. Appuie sur « Étudier mon CV ».', 4000);
+    } else if (fichierCV && D.claudeCle) {
+      S.profil.cvFichier = { nom: r.nom, date: maintenant() };
+      enregistrer({ reglages: true }); rendre();
+      toast('CV importé : Claude lira directement le document. Appuie sur « Étudier mon CV ».', 5000);
+    } else {
+      $('#etatCV').textContent = 'Le texte de ce fichier n’est pas lisible (CV scanné ou photo). Importe la version PDF ou Word d’origine, colle le texte, ou ajoute une clé API Claude plus bas.';
+    }
+  } catch (err) { $('#etatCV').textContent = 'Import impossible : ' + err.message; }
+}
+function promptAnalyseCV(avecFichier) {
+  const p = S.profil;
+  return `Tu es conseiller(ère) en recrutement. Étudie ${avecFichier ? 'le CV joint' : 'le CV ci-dessous'} de ${p.prenom || 'la candidate'}, étudiante en 1re année de BUT Techniques de commercialisation qui cherche un stage d'été à l'étranger (1 à 3 mois, juin à août, de préférence rémunéré, dans un pays anglophone ou une île : Malte, Grèce, Canaries, Chypre…), et propose les postes de stage qu'elle peut viser.
+
+Réponds UNIQUEMENT avec un objet JSON valide, sans texte avant ni après, de cette forme :
+{
+  "resume": "2 ou 3 phrases sur son profil : expérience, points forts",
+  "metiers": [
+    { "intitule": "Stagiaire marketing", "adequation": "forte", "pourquoi": "1 phrase appuyée sur le CV", "motsCles": ["marketing", "digital marketing"] }
+  ],
+  "competences": ["8 compétences clés au maximum"],
+  "exclure": ["mots à exclure des offres, s'il y en a"],
+  "conseilsCV": ["3 améliorations concrètes du CV"]${avecFichier ? ',\n  "texteCV": "transcription fidèle et complète du CV en texte brut"' : ''}
+}
+
+Règles :
+- De 5 à 8 postes de stagiaire (vente, marketing, communication, hôtellerie, tourisme, événementiel…), du plus évident au plus ouvert. "intitule" en français. "adequation" vaut "forte", "bonne" ou "à explorer".
+- "motsCles" : 1 à 3 expressions courtes EN ANGLAIS, telles qu'elles apparaissent dans les intitulés d'offres à l'étranger (ex. "marketing", "guest relations", "front office"), sans le mot "intern".
+- "exclure" : seulement des mots vraiment hors sujet ; ne mets jamais stage, intern ou internship.
+- N'invente rien : appuie-toi uniquement sur le CV.${p.atouts ? `\n\nCe qu'elle souhaite mettre en avant : ${p.atouts}` : ''}${avecFichier ? '' : `\n\n=== CV ===\n${p.cv}`}`;
+}
+async function etudierCV(bouton) {
+  const p = S.profil;
+  const avecFichier = !p.cv && !!fichierCV;
+  if (!p.cv && !fichierCV) return toast('Importe ou colle d’abord ton CV.');
+  const prompt = promptAnalyseCV(avecFichier);
+  if (!D.claudeCle) {
+    if (avecFichier) return toast('Ce CV scanné demande une clé API Claude (plus bas) ou le texte du CV collé à la main.', 5000);
+    await copierTexte(prompt);
+    const d = $('#reponseAnalyse')?.closest('details'); if (d) d.open = true;
+    document.getElementById('aide-cv')?.remove();
+    bouton.insertAdjacentHTML('afterend', aideClaudeHTML('cv', prompt, 'dans « Réponse de Claude »'));
+    ouvrirClaude(prompt);
+    return;
+  }
+  const txt = bouton.innerHTML; bouton.disabled = true; bouton.innerHTML = '<span class="spin"></span> Claude étudie ton CV…';
+  try {
+    const contenu = avecFichier
+      ? [{ type: fichierCV.image ? 'image' : 'document', source: { type: 'base64', media_type: fichierCV.media, data: fichierCV.b64 } }, { type: 'text', text: prompt }]
+      : prompt;
+    const a = lireJSONAnalyse(await appelClaude(contenu, avecFichier ? 6000 : 3000));
+    appliquerAnalyse(a);
+  } catch (e) {
+    toast('Étude impossible : ' + e.message, 5000);
+    bouton.disabled = false; bouton.innerHTML = txt;
+  }
+}
+function lireJSONAnalyse(t) {
+  const deb = t.indexOf('{'), fin = t.lastIndexOf('}');
+  if (deb < 0 || fin < deb) throw new Error('réponse sans résultat exploitable');
+  const a = JSON.parse(t.slice(deb, fin + 1));
+  if (!Array.isArray(a.metiers) || !a.metiers.length) throw new Error('aucun métier dans la réponse');
+  return a;
+}
+function appliquerAnalyse(a) {
+  a.metiers = a.metiers.slice(0, 10).map((m) => ({ intitule: String(m.intitule || ''), adequation: String(m.adequation || ''), pourquoi: String(m.pourquoi || ''), motsCles: (m.motsCles || []).map(String).filter(Boolean), choisi: norm(m.adequation) !== 'a explorer' }));
+  if (a.texteCV && !S.profil.cv) S.profil.cv = String(a.texteCV);
+  delete a.texteCV;
+  S.profil.analyse = { ...a, date: maintenant() };
+  enregistrer({ reglages: true });
+  rendre();
+  setTimeout(() => $('#analyseCV')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  toast('Étude terminée : coche les métiers qui t’intéressent.', 4000);
+}
+function analyseHTML() {
+  const a = S.profil.analyse;
+  if (!a) return '';
+  const coul = (x) => (norm(x) === 'forte' ? 'ok' : norm(x) === 'bonne' ? 'pri' : '');
+  return `<div class="section" id="analyseCV" style="border:1px solid var(--line)">
+    <h3>Ce que Claude retient de ton CV <span class="sous" style="font-weight:500">${fmtDate(a.date, { day: 'numeric', month: 'long' })}</span></h3>
+    <p style="margin:4px 0 12px">${esc(a.resume)}</p>
+    <h3 style="font-size:15px">Métiers à viser</h3>
+    <p class="hint" style="margin:0 0 6px">Coche ceux qui t'intéressent, puis valide en bas.</p>
+    ${a.metiers.map((m, i) => `<label class="metier"><input type="checkbox" data-metier="${i}" ${m.choisi ? 'checked' : ''}><span><b>${esc(m.intitule)}</b> ${m.adequation ? `<span class="tag ${coul(m.adequation)}">${esc(m.adequation)}</span>` : ''}<span class="sous" style="display:block;font-weight:400">${esc(m.pourquoi)}</span><span class="tags">${m.motsCles.map((k) => `<span class="tag">${esc(k)}</span>`).join('')}</span></span></label>`).join('')}
+    ${a.competences?.length ? `<h3 style="font-size:15px;margin-top:12px">Compétences repérées</h3><div class="tags">${a.competences.map((k) => `<span class="tag pri">${esc(k)}</span>`).join('')}</div>` : ''}
+    ${a.conseilsCV?.length ? `<h3 style="font-size:15px;margin-top:12px">Pour améliorer le CV</h3><ul style="margin:4px 0;padding-left:20px">${a.conseilsCV.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>` : ''}
+    <div class="actions" style="margin-top:12px"><button class="btn pri" data-act="utiliserMetiers">✅ Chercher des offres pour ces métiers</button></div>
+  </div>`;
+}
+function depotGitHub() {
+  const h = location.hostname;
+  const proprio = h.endsWith('.github.io') ? h.split('.')[0] : 'sebastiendiagamter-ship-it';
+  const depot = (h.endsWith('.github.io') && location.pathname.split('/').filter(Boolean)[0]) || 'recherche-stage';
+  return `${proprio}/${depot}`;
+}
+async function majConfigDepot(mots) {
+  const r = depotGitHub();
+  let f;
+  try { f = await gh(`/repos/${r}/contents/config.json`); } catch (e) { throw new Error(/40[34]/.test(e.message) ? 'le jeton GitHub n’a pas accès au dépôt (droit « public_repo »)' : e.message); }
+  const cfg = JSON.parse(new TextDecoder().decode(deb64(f.content.replace(/\s/g, ''))));
+  // On ajoute les métiers de l'étude du CV à ceux déjà cherchés, sans rien retirer
+  const avant = (cfg.motsCles || []).filter(Boolean);
+  cfg.motsCles = [...avant, ...mots.filter((m) => !avant.some((x) => norm(x) === norm(m)))];
+  const txt = JSON.stringify(cfg, null, 2) + '\n';
+  try {
+    await gh(`/repos/${r}/contents/config.json`, { method: 'PUT', body: JSON.stringify({ message: 'Métiers ajoutés depuis l’appli (étude du CV)', content: b64(new TextEncoder().encode(txt)), sha: f.sha }) });
+  } catch (e) { throw new Error(/40[34]/.test(e.message) ? 'le jeton GitHub n’a pas le droit d’écrire dans le dépôt (« public_repo »)' : e.message); }
+  try { await gh(`/repos/${r}/actions/workflows/offres.yml/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main' }) }); return true; } catch { return false; }
+}
+async function utiliserMetiers(bouton) {
+  const a = S.profil.analyse; if (!a) return;
+  const choisis = a.metiers.filter((m) => m.choisi);
+  if (!choisis.length) return toast('Coche au moins un métier.');
+  const mots = [...new Set(choisis.flatMap((m) => m.motsCles).map((s) => s.trim().toLowerCase()).filter(Boolean))];
+  // Ajoutés aux métiers déjà choisis, jamais à leur place
+  const dejaLa = S.profil.motsCles.split(',').map((x) => x.trim()).filter(Boolean);
+  const ajoutes = mots.filter((m) => !dejaLa.some((x) => norm(x) === norm(m)));
+  S.profil.motsCles = [...dejaLa, ...ajoutes].join(', ');
+  if (a.exclure?.length) {
+    const actuels = S.profil.exclure.split(',').map((s) => s.trim()).filter(Boolean);
+    S.profil.exclure = [...new Set([...actuels, ...a.exclure.map((s) => String(s).trim().toLowerCase())])].join(', ');
+  }
+  enregistrer({ reglages: true });
+  let msg = ajoutes.length ? `${ajoutes.length} métier${ajoutes.length > 1 ? 's' : ''} ajouté${ajoutes.length > 1 ? 's' : ''} à ta recherche (les autres sont conservés).` : 'Ces métiers étaient déjà dans ta recherche.';
+  if (!OFFRES.length) {
+    msg += ` Les recherches LinkedIn et Indeed de l'onglet Offres utilisent aussi ces domaines.`;
+  } else if (D.ghJeton) {
+    const txt = bouton.innerHTML; bouton.disabled = true; bouton.innerHTML = '<span class="spin"></span> Mise à jour de la recherche…';
+    try {
+      const lance = await majConfigDepot(mots);
+      msg += lance ? ' Récupération des offres de ces métiers lancée : résultats dans quelques minutes.' : ' Les offres de ces métiers arriveront dès demain matin.';
+    } catch (e) { msg += ' (Récupération quotidienne non modifiée : ' + e.message + '.)'; }
+    bouton.disabled = false; bouton.innerHTML = txt;
+  } else {
+    msg += ' Pour que la récupération du matin cible aussi ces métiers, ajoute un jeton GitHub (Synchronisation).';
+  }
+  rendre();
+  toast(msg, 8000);
+}
+
+function imprimerLettre(c) {
+  const w = window.open('', '_blank');
+  if (!w) return toast('Autorise les fenêtres pour imprimer.');
+  w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Lettre - ${esc(c.offre?.entreprise || c.offre?.intitule)}</title><style>body{font:12pt/1.55 Georgia,serif;max-width:16cm;margin:2.2cm auto;color:#111;white-space:pre-wrap}@page{margin:2cm}</style></head><body>${esc(c.lettre || '')}<script>setTimeout(()=>print(),300)<\/script></body></html>`);
+  w.document.close();
+}
+
+/* ================= BILAN ================= */
+/* ----- Préparer le départ : compte à rebours et liste à cocher ----- */
+const CHECKLIST = [
+  ['cv_en', 'CV en anglais à jour', 'La version bleue, relue par quelqu’un de bon en anglais.'],
+  ['lettre_en', 'Une lettre type en anglais relue', 'Base à adapter : le bouton ✨ de chaque candidature fait le reste.'],
+  ['papiers', 'Carte d’identité ou passeport valide', 'Jusqu’à la fin du stage. Passeport nécessaire hors Union européenne.'],
+  ['convention', 'Convention de stage signée', 'Dès l’accord de l’entreprise : saisie sur l’ENT, puis validation par le responsable des stages (M. Cassou). À anticiper, les signatures prennent du temps.'],
+  ['dates', 'Dates exactes validées', 'Entre 1 et 3 mois, du 8 juin au 22 août au plus large.'],
+  ['bourse', 'Aides au départ demandées', 'Erasmus+, aide de la Région… : se renseigner tôt auprès du service des relations internationales de l’IUT.'],
+  ['ceam', 'Carte européenne d’assurance maladie', 'À commander sur ameli.fr (gratuite, quelques semaines de délai).'],
+  ['assurance', 'Assurances vérifiées', 'Responsabilité civile et rapatriement, souvent demandées pour la convention.'],
+  ['logement', 'Logement trouvé', 'Beaucoup d’hôtels logent et nourrissent leurs stagiaires : à demander à l’entretien.'],
+  ['voyage', 'Voyage réservé', 'Billets aller et retour, et trajet jusqu’au lieu du stage.'],
+];
+function departHTML() {
+  const ck = S.checklist || {};
+  const jours = (d) => Math.ceil((new Date(d + 'T00:00:00') - Date.now()) / 864e5);
+  const avantDebut = jours(PERIODE.debut);
+  const cs = candidaturesActives();
+  const trouve = cs.find((c) => c.statut === 'positive');
+  const faits = CHECKLIST.filter(([k]) => ck[k]).length;
+  return `<div class="carte" id="carteDepart"><h2>☀️ Mon stage d’été ${trouve ? '— trouvé !' : ''}</h2>
+    <div class="compte-rebours">
+      <div><b>${avantDebut > 0 ? avantDebut : 0}</b><span class="sous">jours avant le 8 juin</span></div>
+      <div><b>${cs.filter((c) => c.statut !== 'a_envoyer').length}</b><span class="sous">candidatures envoyées</span></div>
+      <div><b>${cs.filter((c) => c.statut === 'entretien').length}</b><span class="sous">entretiens en cours</span></div>
+      <div><b>${faits}/${CHECKLIST.length}</b><span class="sous">étapes du départ</span></div>
+    </div>
+    ${trouve ? `<p class="sous">Stage retenu : <b>${esc(trouve.offre?.intitule || '')}</b>${trouve.offre?.entreprise ? ' chez ' + esc(trouve.offre.entreprise) : ''}. Place à la convention et au départ.</p>` : `<p class="sous">Stage de 1 à 3 mois entre le 8 juin et le 22 août 2027. Les hôtels recrutent leurs saisonniers dès janvier-février : c’est le bon moment pour postuler.</p>`}
+    <details ${trouve ? 'open' : ''} style="margin-top:6px"><summary class="sous" style="cursor:pointer;font-weight:600">Préparer le départ (${faits}/${CHECKLIST.length})</summary>
+      <div style="margin-top:6px">${CHECKLIST.map(([k, t, d]) => `<label class="check ${ck[k] ? 'fait' : ''}"><input type="checkbox" data-check="${k}" ${ck[k] ? 'checked' : ''}><span><b>${esc(t)}</b><br><span class="sous">${esc(d)}</span></span></label>`).join('')}</div>
+    </details>
+  </div>`;
+}
+function brancherDepart() {
+  document.querySelectorAll('[data-check]').forEach((el) => el.addEventListener('change', () => {
+    S.checklist = { ...(S.checklist || {}) };
+    if (el.checked) S.checklist[el.dataset.check] = maintenant(); else delete S.checklist[el.dataset.check];
+    enregistrer({ reglages: true });
+    const d = $('#carteDepart'); const ouvert = d?.querySelector('details')?.open;
+    if (d) { d.outerHTML = departHTML(); $('#carteDepart details').open = ouvert; brancherDepart(); }
+  }));
+}
+function vueBilan() {
+  const deb = debutSemaine(), fin = new Date(deb.getTime() + 7 * 864e5);
+  const debPrec = new Date(deb.getTime() - 7 * 864e5);
+  const compte = (t, a, b) => S.journal.filter((e) => e.t === t && new Date(e.d) >= a && new Date(e.d) < b).length;
+  const st = (a, b) => ({ vue: compte('vue', a, b), gardee: compte('gardee', a, b), envoi: compte('envoi', a, b), relance: compte('relance', a, b), entretien: compte('entretien', a, b) });
+  const cur = st(deb, fin), prec = st(debPrec, deb);
+  const obj = S.objectif || 5, pct = Math.min(100, Math.round((cur.envoi / obj) * 100));
+  const histo = [];
+  for (let i = 7; i >= 0; i--) { const a = new Date(deb.getTime() - i * 7 * 864e5), b = new Date(a.getTime() + 7 * 864e5); histo.push({ a, n: compte('envoi', a, b), cur: i === 0 }); }
+  const max = Math.max(obj, ...histo.map((h) => h.n), 1);
+  const ecart = (a, b) => (a === b ? '= sem. dernière' : a > b ? `▲ +${a - b} vs sem. dernière` : `▼ ${a - b} vs sem. dernière`);
+  const tuiles = [['vue', 'Offres consultées'], ['gardee', 'Offres gardées'], ['envoi', 'Candidatures envoyées'], ['relance', 'Relances'], ['entretien', 'Entretiens obtenus']];
+  const cs = candidaturesActives();
+  const relances = cs.filter(aRelancer);
+  const entretiens = cs.filter((c) => c.statut === 'entretien' && c.dateEntretien && new Date(c.dateEntretien) >= new Date(Date.now() - 864e5)).sort((a, b) => a.dateEntretien.localeCompare(b.dateEntretien));
+  const aEnvoyer = cs.filter((c) => c.statut === 'a_envoyer');
+  let message = '';
+  if (cur.envoi >= obj) message = 'Objectif de la semaine atteint. Bravo !';
+  else if (cur.envoi > 0) message = `Encore ${obj - cur.envoi} candidature${obj - cur.envoi > 1 ? 's' : ''} pour atteindre l’objectif de la semaine.`;
+  else message = aEnvoyer.length ? `${aEnvoyer.length} candidature${aEnvoyer.length > 1 ? 's' : ''} prête${aEnvoyer.length > 1 ? 's' : ''} à partir : c’est un bon début de semaine.` : 'Nouvelle semaine : on commence par trier les offres du jour.';
+  $('#vue').innerHTML = `
+    <div class="entete"><div><h1>Bilan de la semaine</h1><div class="sous">Du ${fmtDate(deb, { weekday: 'long', day: 'numeric', month: 'long' })} au ${fmtDate(new Date(fin.getTime() - 1), { weekday: 'long', day: 'numeric', month: 'long' })}</div></div></div>
+    ${departHTML()}
+    <div class="carte">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Candidatures envoyées : ${cur.envoi} / ${obj}</h2><span class="sous">objectif réglable dans Réglages</span></div>
+      <div class="jauge"><div style="width:${pct}%"></div></div>
+      <div class="sous">${esc(message)}</div>
+    </div>
+    <div class="tuiles">${tuiles.map(([k, l]) => `<div class="tuile"><div class="v">${cur[k]}</div><div class="l">${l}</div><div class="d">${ecart(cur[k], prec[k])}</div></div>`).join('')}</div>
+    <div class="deux">
+      <div class="carte"><h2>Candidatures envoyées par semaine</h2>
+        <div class="histo">${histo.map((h) => `<div class="b ${h.cur ? 'cur' : ''}"><b>${h.n || ''}</b><i style="height:${(h.n / max) * 100}%"></i><span>${fmtDate(h.a, { day: 'numeric', month: 'numeric' })}</span></div>`).join('')}</div>
+      </div>
+      <div class="carte"><h2>À faire</h2>
+        ${relances.map((c) => `<div class="ligne" data-act="ouvrirCand" data-id="${esc(c.id)}"><span>📞 Relancer <b>${esc(c.offre?.entreprise || c.offre?.intitule)}</b></span><span class="sous">envoyée ${ilya(c.dateEnvoi)}</span></div>`).join('')}
+        ${entretiens.map((c) => `<div class="ligne" data-act="ouvrirCand" data-id="${esc(c.id)}"><span>🗓 Entretien <b>${esc(c.offre?.entreprise || c.offre?.intitule)}</b></span><span class="sous">${fmtDateHeure(c.dateEntretien)}</span></div>`).join('')}
+        ${aEnvoyer.map((c) => `<div class="ligne" data-act="ouvrirCand" data-id="${esc(c.id)}"><span>✉️ Envoyer <b>${esc(c.offre?.intitule)}</b></span><span class="sous">${c.lettre ? 'lettre prête' : 'lettre à faire'}</span></div>`).join('')}
+        ${!relances.length && !entretiens.length && !aEnvoyer.length ? '<div class="vide" style="padding:16px">Rien en attente.</div>' : ''}
+      </div>
+    </div>`;
+  brancherDepart();
+}
+
+/* ================= RÉGLAGES ================= */
+// Rapport du robot du matin (data/offres.json → etat) : dernier passage de chaque source
+function carteSourcesHTML() {
+  if (!META?.genere) return '';
+  const quand = `${ilya(META.genere)} (${fmtDateHeure(META.genere)})`;
+  const etat = META.etat || {};
+  const libelles = { 'EURES': 'EURES (France Travail et partenaires)', 'Choisir le Service Public': 'Choisir le Service Public', 'Jooble': 'Jooble', 'Alertes e-mail': 'Boîte d’alertes Gmail' };
+  const ligne = (nom) => {
+    const e = etat[nom];
+    if (!e) return '';
+    const det = Array.isArray(e.detail) ? e.detail : e.detail ? [e.detail] : [];
+    let txt;
+    if (e.erreur) txt = `⚠️ ${e.erreur}`;
+    else if (nom === 'Alertes e-mail') {
+      if (det[0] === 'boîte non configurée') txt = 'boîte non configurée';
+      else {
+        const lus = det.find((x) => /e-mails reçus/.test(x)) || '';
+        txt = `lue ${quand} · ${lus.replace(/ depuis.*/, '') || '0 e-mail'} sur 31 jours · ${e.offres} annonce${e.offres > 1 ? 's' : ''} extraite${e.offres > 1 ? 's' : ''}`;
+        const inc = det.find((x) => /non reconnus/.test(x));
+        if (inc) txt += ` · ${inc}`;
+      }
+    } else if (det[0] === 'clé absente') txt = 'clé absente';
+    else txt = e.offres == null ? det.join(' · ') : `${e.offres} annonce${e.offres > 1 ? 's' : ''}${det.length ? ` (${det.join(', ')})` : ''}${e.repris ? ` · ${e.repris} reprises de la veille` : ''}`;
+    return `<li><b>${esc(libelles[nom] || nom)}</b> : ${esc(txt)}</li>`;
+  };
+  const lignes = Object.keys(etat).filter((n) => /^EURES/.test(n) || n === 'Exemple').map((n) => { libelles[n] ||= n.replace(/^EURES /, '🇪🇺 EURES · '); return ligne(n); }).join('');
+  return `<div class="carte" id="carteSources"><h2>Sources des annonces</h2>
+      <p class="note">Dernier passage du robot : <b>${esc(quand)}</b>. Il passe chaque matin vers 6 h.</p>
+      ${lignes ? `<ul class="sources">${lignes}</ul>` : ''}
+      <div class="actions" style="margin-top:12px">
+        <button class="btn pri" data-act="lancerRecherche" ${RECHERCHE_EN_COURS ? 'disabled' : ''}>${RECHERCHE_EN_COURS ? '<span class="spin"></span> Recherche en cours… (3 à 5 min)' : '🔄 Lancer une recherche maintenant'}</button>
+      </div>
+      ${D.ghJeton ? '' : '<p class="note">Ce bouton a besoin du jeton GitHub (carte Synchronisation).</p>'}
+    </div>`;
+}
+// Recherche manuelle : relance le robot sur GitHub puis attend le nouveau fichier d'offres
+let RECHERCHE_EN_COURS = false;
+async function lancerRecherche() {
+  if (RECHERCHE_EN_COURS) return;
+  if (!D.ghJeton) return toast('Il faut d’abord le jeton GitHub (carte Synchronisation) pour lancer le robot depuis l’appli.', 6000);
+  const avant = META?.genere || '';
+  const idsAvant = new Set(OFFRES.map((o) => o.id));
+  try {
+    await gh(`/repos/${depotGitHub()}/actions/workflows/offres.yml/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
+  } catch (e) {
+    return toast('Impossible de lancer le robot : ' + (/40[34]/.test(e.message) ? 'le jeton GitHub n’a pas le droit de le faire (« public_repo »)' : e.message) + '.', 7000);
+  }
+  RECHERCHE_EN_COURS = true;
+  journalDev('info', 'Recherche manuelle lancée (robot GitHub)');
+  if (vueCourante === 'reglages') rendre();
+  toast('Recherche lancée : EURES, Jooble, Service Public et boîte Gmail. Résultats dans 3 à 5 minutes.', 5000);
+  const debut = Date.now();
+  while (Date.now() - debut < 10 * 60e3) {
+    await new Promise((ok) => setTimeout(ok, 20e3));
+    await chargerOffres();
+    if (META?.genere && META.genere !== avant) {
+      RECHERCHE_EN_COURS = false;
+      const nouvelles = OFFRES.filter((o) => !idsAvant.has(o.id)).length;
+      if (nouvelles) filtres.liste = 'nouvelles';
+      if (!$('#voile').classList.contains('ouvert')) rendre();
+      return toast(`Recherche terminée : ${OFFRES.length} annonces, dont ${nouvelles} nouvelle${nouvelles > 1 ? 's' : ''}${nouvelles ? ' (onglet Offres → 🆕 Nouvelles)' : ''}.`, 8000);
+    }
+  }
+  RECHERCHE_EN_COURS = false;
+  if (vueCourante === 'reglages') rendre();
+  toast('Le robot n’a pas encore fini (ou a échoué). Réessaie dans quelques minutes.', 7000);
+}
+function vueReglages() {
+  const p = S.profil;
+  $('#vue').innerHTML = `
+  <div class="reglages">
+    <div class="entete"><div><h1 data-act="appuiSecret" class="secret">Réglages</h1></div></div>
+
+    <div class="carte" id="carteCV"><h2>Mon CV</h2>
+      <p class="hint" style="margin-top:0">Importe ton CV : Claude l'étudie, propose les métiers qui te correspondent et l'appli classe les offres selon ton profil. Le CV sert aussi aux lettres et à la préparation des entretiens. Il reste sur cet appareil (et dans la synchronisation chiffrée si elle est activée).</p>
+      <div class="actions" style="align-items:center">
+        <button class="btn pri" data-act="choisirCV">📄 Importer mon CV</button>
+        <input type="file" id="fichierCV" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,image/*" hidden>
+        <span class="sous" id="etatCV">${p.cvFichier ? `Importé : ${esc(p.cvFichier.nom)} (${fmtDate(p.cvFichier.date, { day: 'numeric', month: 'long' })})` : 'PDF, Word (.docx), texte ou photo'}</span>
+      </div>
+      <details ${p.cv ? '' : 'open'} style="margin-top:10px"><summary class="sous" style="cursor:pointer">Texte du CV ${p.cv ? '(vérifier ou corriger)' : '(ou le coller ici)'}</summary>
+        <textarea data-p="cv" rows="10" style="margin-top:6px" placeholder="Expériences, formations, compétences…">${esc(p.cv)}</textarea>
+      </details>
+      <label>Ce que je veux mettre en avant</label><textarea data-p="atouts" rows="3" placeholder="ex. BAFA, expérience en restauration rapide et en grande surface, anglais courant, à l'aise sur les réseaux sociaux…">${esc(p.atouts)}</textarea>
+      <div class="actions"><button class="btn pri" data-act="etudierCV">🔍 ${p.analyse ? 'Étudier à nouveau mon CV' : 'Étudier mon CV et me proposer des métiers'}</button></div>
+      ${!D.claudeCle ? `<details style="margin-top:10px"><summary class="sous" style="cursor:pointer">Réponse de Claude (sans clé API)</summary>
+        <p class="hint">Le bouton ci-dessus copie la consigne et ouvre Claude. Colle ensuite sa réponse complète ici.</p>
+        <textarea id="reponseAnalyse" rows="5" placeholder="Coller la réponse de Claude…"></textarea>
+        <div class="actions"><button class="btn" data-act="lireAnalyse">Lire la réponse</button></div>
+      </details>` : ''}
+      ${analyseHTML()}
+    </div>
+
+    <div class="carte"><h2>Ma recherche</h2>
+      <label>Prénom</label><input data-p="prenom" value="${esc(p.prenom)}">
+      <label>Domaines et mots-clés recherchés</label><input data-p="motsCles" value="${esc(p.motsCles)}" placeholder="ex. marketing, sales, guest relations, social media">
+      <p class="hint">Séparés par des virgules, plutôt en anglais (les annonces le sont souvent). Servent à classer les offres par pertinence.</p>
+      <label>Mots à exclure</label><input data-p="exclure" value="${esc(p.exclure)}" placeholder="ex. chef, cleaner, night">
+      <p class="hint">Les offres dont l'intitulé contient un de ces mots sont masquées.</p>
+      <label>Types d'annonces préférés</label>
+      <div class="cases">${Object.entries(CONTRATS).map(([k, v]) => `<label><input type="checkbox" data-contrat="${k}" ${p.contrats.includes(k) ? 'checked' : ''}> ${v}</label>`).join('')}</div>
+      <label>Temps de travail</label>
+      <select data-p="temps"><option value="tous">Indifférent</option><option value="plein">Temps plein</option><option value="partiel">Temps partiel</option></select>
+    </div>
+
+    <div class="carte"><h2>Pays du stage</h2>
+      <p class="hint" style="margin-top:0">Coche les pays qui t'intéressent : seules leurs annonces s'affichent. Rien de coché = tous les pays. <span class="sous" id="nbZone" style="font-weight:500"></span></p>
+      <div class="cases-pays">${Object.entries(paysDispo()).map(([c, n]) => `<label class="${(S.zone.pays || []).includes(c) ? 'on' : ''}"><input type="checkbox" data-pays="${esc(c)}" ${(S.zone.pays || []).includes(c) ? 'checked' : ''}> ${DRAPEAUX[c] || ''} ${esc(n)} <span class="sous" style="margin-left:auto;font-weight:500">${toutesOffres().filter((o) => o.pays === c && o.score >= 0).length}</span></label>`).join('')}</div>
+      <p class="hint">Pour fouiller un autre pays chaque matin, ajoute-le dans <code>config.json</code> sur GitHub (ex. <code>{ "code": "nl", "nom": "Pays-Bas" }</code>).</p>
+    </div>
+
+    ${carteSourcesHTML()}
+
+    ${carteExclusionsHTML()}
+
+
+    <div class="carte"><h2>Rythme</h2>
+      <div class="grille2">
+        <div><label>Objectif de candidatures par semaine</label><input type="number" min="1" max="50" id="objectif" value="${S.objectif}"></div>
+        <div><label>Relancer après (jours sans réponse)</label><input type="number" min="2" max="30" id="relanceJours" value="${S.relanceJours}"></div>
+      </div>
+    </div>
+
+    <div class="carte"><h2>Synchronisation iPhone ↔ PC</h2>
+      <p class="hint" style="margin-top:0">Pour retrouver les mêmes candidatures sur l'iPhone et le PC. Les données sont chiffrées avec la phrase secrète avant d'être envoyées dans un Gist GitHub secret : sans la phrase, personne ne peut les lire. Saisir le même jeton et la même phrase sur chaque appareil. Ce jeton permet aussi à l'appli de régler la récupération du matin sur les métiers choisis après l'étude du CV.</p>
+      <label>Jeton GitHub (droits « gist » et « public_repo »)</label><input type="password" id="ghJeton" value="${esc(D.ghJeton)}" autocomplete="off" placeholder="ghp_…">
+      <label>Phrase secrète</label><input type="password" id="phrase" value="${esc(D.phrase)}" autocomplete="new-password" placeholder="Une phrase que vous n'oubliez pas">
+      <div class="actions"><button class="btn pri" data-act="sync">Synchroniser maintenant</button><span class="sync" id="etatSync"></span></div>
+    </div>
+
+    <div class="carte"><h2>Claude (facultatif)</h2>
+      <p class="hint" style="margin-top:0">Sans clé, les boutons ✨ copient la consigne et ouvrent Claude dans le navigateur : il suffit de recopier la réponse. Avec une clé API Anthropic, la lettre s'écrit directement dans l'appli (quelques centimes par lettre). La clé reste sur cet appareil.</p>
+      <label>Clé API Anthropic</label><input type="password" id="claudeCle" value="${esc(D.claudeCle)}" autocomplete="off" placeholder="sk-ant-…">
+      <label>Modèle</label><input id="claudeModele" value="${esc(D.claudeModele)}">
+    </div>
+
+    <div class="carte"><h2>Sauvegarde</h2>
+      <div class="actions"><button class="btn" data-act="exporter">Exporter mes données</button><button class="btn" data-act="importer">Importer une sauvegarde</button><input type="file" id="fichierImport" accept="application/json" hidden></div>
+    </div>
+  </div>`;
+  $('[data-p="temps"]').value = p.temps;
+  document.querySelectorAll('[data-p]').forEach((el) => el.addEventListener('input', () => { S.profil[el.dataset.p] = el.value; clearTimeout(window._pT); window._pT = setTimeout(() => enregistrer({ reglages: true }), 500); }));
+  document.querySelectorAll('[data-contrat]').forEach((el) => el.addEventListener('change', () => { S.profil.contrats = [...document.querySelectorAll('[data-contrat]:checked')].map((x) => x.dataset.contrat); enregistrer({ reglages: true }); }));
+  $('#objectif').addEventListener('change', (e) => { S.objectif = Math.max(1, +e.target.value || 5); enregistrer({ reglages: true }); });
+  $('#relanceJours').addEventListener('change', (e) => { S.relanceJours = Math.max(2, +e.target.value || 7); enregistrer({ reglages: true }); });
+  document.querySelectorAll('[data-pays]').forEach((el) => el.addEventListener('change', () => { S.zone.pays = [...document.querySelectorAll('[data-pays]:checked')].map((x) => x.dataset.pays); el.closest('label').classList.toggle('on', el.checked); enregistrer({ reglages: true }); majNbZone(); }));
+  for (const k of ['ghJeton', 'phrase', 'claudeCle', 'claudeModele']) $('#' + k).addEventListener('change', (e) => { D[k] = e.target.value.trim(); if (k === 'ghJeton' || k === 'phrase') D.gistId = ''; enregistrerAppareil(); if (k === 'ghJeton' && $('#carteSources')) $('#carteSources').outerHTML = carteSourcesHTML(); });
+  $('#fichierImport').addEventListener('change', importer);
+  $('#fichierCV').addEventListener('change', importerCV);
+  document.querySelectorAll('[data-metier]').forEach((el) => el.addEventListener('change', () => { S.profil.analyse.metiers[+el.dataset.metier].choisi = el.checked; enregistrer({ reglages: true }); }));
+  afficherEtatSync();
+  majNbZone();
+}
+function majNbZone() {
+  const n = toutesOffres().filter((o) => o.score >= 0 && dansZone(o)).length;
+  const el = $('#nbZone'); if (el) el.textContent = `${n} annonce${n > 1 ? 's' : ''} affichée${n > 1 ? 's' : ''}.`;
+}
+function dessinerCarteZone() {
+  const z = S.zone;
+  carteZone = L.map('carteZone').setView([z.lat, z.lng], 10);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(carteZone);
+  const cercle = L.circle([z.lat, z.lng], { radius: z.rayon * 1000, color: '#1f5f8b', weight: 2, fillOpacity: 0.08 }).addTo(carteZone);
+  const point = L.marker([z.lat, z.lng], { draggable: true }).addTo(carteZone);
+  const points = L.layerGroup().addTo(carteZone);
+  const majPoints = () => {
+    points.clearLayers();
+    for (const o of toutesOffres()) if (o.lat && o.score >= 0) L.circleMarker([o.lat, o.lng], { radius: 4, weight: 0, fillColor: dansZone(o) ? '#2e7d4f' : '#9aa0aa', fillOpacity: 0.85 }).addTo(points);
+  };
+  const deplacer = (ll, adresse) => {
+    S.zone.lat = ll.lat; S.zone.lng = ll.lng;
+    majCommune(ll);
+    if (adresse !== undefined) { S.zone.adresse = adresse; $('#adresse').value = adresse; }
+    cercle.setLatLng(ll); point.setLatLng(ll);
+    enregistrer({ reglages: true }); majPoints(); majNbZone();
+  };
+  carteZone.fitBounds(cercle.getBounds(), { padding: [8, 8], animate: false });
+  point.on('dragend', () => deplacer(point.getLatLng(), 'Point choisi sur la carte'));
+  carteZone.on('click', (e) => deplacer(e.latlng, 'Point choisi sur la carte'));
+  $('#rayon').addEventListener('input', (e) => {
+    S.zone.rayon = +e.target.value; $('#rayonVal').textContent = S.zone.rayon + ' km';
+    cercle.setRadius(S.zone.rayon * 1000); majPoints(); majNbZone();
+    clearTimeout(window._rT); window._rT = setTimeout(() => { enregistrer({ reglages: true }); if (carteZone) carteZone.fitBounds(cercle.getBounds(), { padding: [8, 8], animate: false }); }, 400);
+  });
+  carteZone._deplacer = deplacer;
+  carteZone._cercle = cercle;
+  majPoints(); majNbZone();
+  setTimeout(() => carteZone && carteZone.invalidateSize(), 150);
+}
+async function centrerAdresse() {
+  const q = $('#adresse').value.trim(); if (!q) return;
+  const g = await geocoder(q);
+  if (!g) return toast('Adresse introuvable.');
+  carteZone._deplacer({ lat: g.lat, lng: g.lng }, g.libelle);
+  carteZone.fitBounds(carteZone._cercle.getBounds(), { padding: [8, 8] });
+  toast('Centre du cercle : ' + g.libelle);
+}
+function maPosition() {
+  if (!navigator.geolocation) return toast('Position indisponible.');
+  navigator.geolocation.getCurrentPosition((p) => {
+    carteZone._deplacer({ lat: p.coords.latitude, lng: p.coords.longitude }, 'Ma position');
+    carteZone.setView([p.coords.latitude, p.coords.longitude]);
+  }, () => toast('Position refusée ou indisponible.'), { enableHighAccuracy: true, timeout: 10000 });
+}
+function exporter() {
+  const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `recherche-stage-${jour()}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function importer(e) {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d.version || !Array.isArray(d.candidatures)) throw new Error();
+    S = fusionner(S, d); enregistrer(); toast('Sauvegarde importée.'); rendre();
+  } catch { toast("Ce fichier n'est pas une sauvegarde valide."); }
+}
+
+/* ================= SYNCHRONISATION CHIFFRÉE ================= */
+const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const deb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function cleCrypto(phrase, sel) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(phrase), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: sel, iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function chiffrer(obj) {
+  const sel = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const k = await cleCrypto(D.phrase, sel);
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(JSON.stringify(obj)));
+  return JSON.stringify({ v: 1, sel: b64(sel), iv: b64(iv), donnees: b64(new Uint8Array(ct)) });
+}
+async function dechiffrer(txt) {
+  const j = JSON.parse(txt);
+  const k = await cleCrypto(D.phrase, deb64(j.sel));
+  try {
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deb64(j.iv) }, k, deb64(j.donnees));
+    return JSON.parse(new TextDecoder().decode(pt));
+  } catch { throw new Error('phrase secrète différente de celle de l’autre appareil'); }
+}
+async function gh(chemin, opts = {}) {
+  const r = await fetch('https://api.github.com' + chemin, { ...opts, headers: { Authorization: 'Bearer ' + D.ghJeton, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' } });
+  if (r.status === 401) throw new Error('jeton GitHub refusé');
+  if (!r.ok) throw new Error('GitHub ' + r.status);
+  if (r.status === 204) return null;
+  return r.json();
+}
+async function trouverGist() {
+  if (D.gistId) return D.gistId;
+  for (let page = 1; page <= 5; page++) {
+    const l = await gh(`/gists?per_page=100&page=${page}`);
+    const g = l.find((x) => x.files && x.files[FICHIER_GIST]);
+    if (g) { D.gistId = g.id; enregistrerAppareil(); return g.id; }
+    if (l.length < 100) break;
+  }
+  return '';
+}
+function fusionner(a, b) {
+  const r = JSON.parse(JSON.stringify(a));
+  if ((b.majReglages || '') > (a.majReglages || '')) {
+    r.profil = { ...r.profil, ...b.profil }; r.zone = { ...r.zone, ...b.zone }; r.checklist = { ...(b.checklist || {}) };
+    r.objectif = b.objectif; r.relanceJours = b.relanceJours; r.majReglages = b.majReglages;
+  }
+  for (const [id, v] of Object.entries(b.offres || {})) {
+    const x = r.offres[id];
+    const vue = [x?.vue, v.vue].filter(Boolean).sort()[0];
+    r.offres[id] = !x || (v.m || '') > (x.m || '') ? { ...v, vue } : { ...x, vue };
+  }
+  const parId = (l1, l2) => { const m = new Map(l1.map((c) => [c.id, c])); for (const c of l2 || []) { const x = m.get(c.id); if (!x || (c.maj || '') > (x.maj || '')) m.set(c.id, c); } return [...m.values()]; };
+  r.candidatures = parId(r.candidatures, b.candidatures);
+  r.manuelles = parId(r.manuelles, b.manuelles);
+  const cle = (e) => (e.t === 'relance' ? `${e.t}|${e.id}|${e.d}` : `${e.t}|${e.id}`);
+  const j = new Map();
+  for (const e of [...r.journal, ...(b.journal || [])]) { const k = cle(e), x = j.get(k); if (!x || e.d < x.d) j.set(k, e); }
+  r.journal = [...j.values()].sort((x, y) => x.d.localeCompare(y.d));
+  r.maj = [a.maj, b.maj].sort().pop();
+  return r;
+}
+let syncEnCours = false, syncT, syncEtat = { t: '', msg: '' };
+function planifierSync() { if (D.ghJeton && D.phrase) { clearTimeout(syncT); syncT = setTimeout(synchroniser, 4000); } }
+async function synchroniser(manuel = false) {
+  if (!D.ghJeton || !D.phrase) {
+    if (manuel) toast(D.ghJeton
+      ? 'Jeton GitHub enregistré : le bouton « Lancer une recherche maintenant » marche. Pour synchroniser iPhone et PC, ajoute aussi une phrase secrète (la même sur les deux appareils).'
+      : 'Renseigne le jeton GitHub (et une phrase secrète pour synchroniser iPhone et PC).', 7000);
+    return;
+  }
+  if (syncEnCours) return;
+  syncEnCours = true; syncEtat = { t: 'cours', msg: 'Synchronisation…' }; afficherEtatSync();
+  try {
+    const id = await trouverGist();
+    if (id) {
+      const g = await gh('/gists/' + id);
+      const f = g.files?.[FICHIER_GIST];
+      if (f) {
+        const contenu = f.truncated ? await (await fetch(f.raw_url)).text() : f.content;
+        const distant = await dechiffrer(contenu);
+        const avant = JSON.stringify(S);
+        S = fusionner(S, distant);
+        localStorage.setItem(CLE_ETAT, JSON.stringify(S));
+        if (JSON.stringify(S) !== avant && !$('#voile').classList.contains('ouvert') && vueCourante !== 'reglages') rendre();
+      }
+    }
+    const contenu = await chiffrer(S);
+    const body = JSON.stringify({ description: 'Recherche de stage (données chiffrées)', files: { [FICHIER_GIST]: { content: contenu } } });
+    if (D.gistId) await gh('/gists/' + D.gistId, { method: 'PATCH', body });
+    else { const g = await gh('/gists', { method: 'POST', body: JSON.stringify({ ...JSON.parse(body), public: false }) }); D.gistId = g.id; }
+    D.derniereSync = maintenant(); enregistrerAppareil();
+    journalDev('info', 'Synchronisation réussie');
+    syncEtat = { t: 'ok', msg: 'Synchronisé ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) };
+    if (manuel) toast('Synchronisation réussie.');
+    majBadges();
+  } catch (e) {
+    syncEtat = { t: 'err', msg: 'Échec : ' + e.message };
+    if (manuel) toast('Synchronisation impossible : ' + e.message, 5000);
+  } finally { syncEnCours = false; afficherEtatSync(); }
+}
+function afficherEtatSync() {
+  const html = D.ghJeton && D.phrase ? `<span class="pastille ${syncEtat.t}"></span>${esc(syncEtat.msg || 'Synchronisation activée')}` : 'Données sur cet appareil';
+  const a = $('#etatSync'); if (a) a.innerHTML = html;
+  const b = $('#syncNav'); if (b) b.innerHTML = html;
+}
+
+/* ================= FENÊTRE & ÉVÉNEMENTS ================= */
+function ouvrir(html) { $('#fenetre').innerHTML = html; $('#fenetre').scrollTop = 0; $('#voile').classList.add('ouvert'); document.body.style.overflow = 'hidden'; }
+function fermer() {
+  $('#voile').classList.remove('ouvert'); document.body.style.overflow = '';
+  if (window._candT) { clearTimeout(window._candT); enregistrer(); }
+  delete $('#fenetre').dataset.cand;
+  rendre();
+}
+$('#voile').addEventListener('click', (e) => { if (e.target.id === 'voile') fermer(); });
+// Les appuis rapides sur un élément « secret » ne doivent pas sélectionner de texte (double ou triple clic).
+document.addEventListener('mousedown', (e) => { if (e.detail > 1 && e.target.closest('.secret')) e.preventDefault(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#voile').classList.contains('ouvert')) fermer(); });
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const { act, id, v } = el.dataset;
+  if (el.tagName === 'A' && act !== 'ouvrir') return;
+  e.stopPropagation();
+  switch (act) {
+    case 'ouvrir': e.preventDefault(); ouvrirOffre(id); break;
+    case 'voirOffre': ouvrirOffre(id); break;
+    case 'garder': trier(id, 'gardee'); if (el.dataset.reouvrir) ouvrirOffre(id); else rendre(); break;
+    case 'ecarter':
+      if (etatOffre(id) === 'ecartee') { trier(id, 'ecartee'); if (el.dataset.fermer) fermer(); else rendre(); }
+      else ouvrirEcarter(id);
+      break;
+    case 'confirmerEcarter': confirmerEcarter(id); break;
+    case 'oterRegle': oterRegle(el.dataset.type, v); break;
+    case 'liste': filtres.liste = v; vueOffres(); break;
+    case 'mode': filtres.mode = filtres.mode === 'liste' ? 'carte' : 'liste'; rendre(); break;
+    case 'ajouter': ouvrirAjout(); break;
+    case 'enregistrerAjout': enregistrerAjout(); break;
+    case 'postuler': creerCandidature(id); break;
+    case 'ouvrirCand': ouvrirCandidature(id); break;
+    case 'colonne': filtres.colonne = v; vueCandidatures(); break;
+    case 'statut': changerStatut(trouverCand(id), v); break;
+    case 'relancer': { const c = trouverCand(id); (c.relances ||= []).push(maintenant()); noter('relance', c.id); c.maj = maintenant(); enregistrer(); ouvrirCandidature(c.id); toast('Relance notée.'); break; }
+    case 'claude': claude(el.dataset.type, id, el); break;
+    case 'copierConsigne': copierTexte(CONSIGNES[v] || '').then((ok) => toast(ok ? 'Consigne copiée.' : 'Copie impossible.')); break;
+    case 'copier': { const t = $(`#fenetre textarea[data-champ="${el.dataset.champ}"]`).value; navigator.clipboard.writeText(t).then(() => toast('Copié.'), () => toast('Copie impossible.')); break; }
+    case 'imprimer': imprimerLettre(trouverCand(id)); break;
+    case 'supprimerCand': if (confirm('Supprimer cette candidature ?')) { const c = trouverCand(id); c.supprime = true; c.maj = maintenant(); enregistrer(); fermer(); } break;
+    case 'fermer': fermer(); break;
+    case 'centrer': centrerAdresse(); break;
+    case 'position': maPosition(); break;
+    case 'sync': synchroniser(true); break;
+    case 'exporter': exporter(); break;
+    case 'choisirCV': $('#fichierCV').click(); break;
+    case 'spontanee': creerCandidatureSpontanee(id); break;
+    case 'ecarterEnt': trier(id, 'ecartee'); rendre(); toast('Entreprise écartée.'); break;
+    case 'rechLibre': { const q = $('#rechLibre').value.trim(); if (!q) { toast('Tape d’abord ce que tu cherches.'); break; } window.open(liensRecherche(q, $('#paysRech')?.value)[0][1], '_blank', 'noopener'); break; }
+    case 'etudierCV': etudierCV(el); break;
+    case 'lireAnalyse': try { appliquerAnalyse(lireJSONAnalyse($('#reponseAnalyse').value)); } catch (err) { toast('Réponse illisible : copie toute la réponse de Claude (' + err.message + ').', 5000); } break;
+    case 'utiliserMetiers': utiliserMetiers(el); break;
+    case 'lancerRecherche': lancerRecherche(); break;
+    case 'graph': filtres.graph = v; vueOffres(); break;
+    case 'devRafraichir': chargerOffres().then(() => vueDev()); break;
+    case 'devViderJournal': localStorage.removeItem(CLE_JDEV); vueDev(); break;
+    case 'appuiSecret': appuiSecret(); break;
+    case 'quitterDev': basculerDev(false); break;
+    case 'masquerBandeauCV': D.sansBandeauCV = true; enregistrerAppareil(); vueOffres(); break;
+    case 'importer': $('#fichierImport').click(); break;
+  }
+});
+
+/* ================= MISE À JOUR DE L’APPLI ================= */
+// La version est inscrite dans <meta name="version-appli"> à chaque publication de index.html.
+// On relit la page en ligne sans cache : si la version diffère, le bouton « Mise à jour » apparaît.
+const VERSION_APPLI = document.querySelector('meta[name="version-appli"]')?.content || '0';
+let derniereVerifMaj = 0;
+async function verifierMiseAJour() {
+  if (location.protocol === 'file:' || Date.now() - derniereVerifMaj < 60000) return;
+  derniereVerifMaj = Date.now();
+  try {
+    const r = await fetch(location.pathname + '?verif=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const enLigne = ((await r.text()).match(/<meta name="version-appli" content="([^"]*)"/) || [])[1];
+    if (enLigne && enLigne !== VERSION_APPLI) {
+      if ($('#majDispo').hidden) journalDev('info', `Nouvelle version en ligne : ${enLigne} (installée : ${VERSION_APPLI})`);
+      $('#majDispo').hidden = false;
+    }
+  } catch { /* hors ligne : on réessaiera */ }
+}
+$('#majDispo').addEventListener('click', () => {
+  toast('Mise à jour…');
+  location.replace(location.pathname + '?maj=' + Date.now() + location.hash);
+});
+setInterval(verifierMiseAJour, 30 * 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verifierMiseAJour(); });
+
+/* ================= DÉMARRAGE ================= */
+window.addEventListener('hashchange', router);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { planifierSync(); Promise.all([chargerOffres(), chargerEntreprises()]).then(() => { if (!$('#voile').classList.contains('ouvert') && vueCourante !== 'reglages') rendre(); }); } });
+(async () => {
+  await Promise.all([chargerOffres(), chargerEntreprises()]);
+  if (!OFFRES.length) filtres.liste = ENTREPRISES.length && !toutesOffres().length ? 'entreprises' : 'toutes';
+  else filtres.liste = NOUVELLES.size ? 'nouvelles' : 'atrier';
+  router();
+  afficherEtatSync();
+  if (D.ghJeton && D.phrase) synchroniser();
+  verifierMiseAJour();
+})();
+</script>
+</body>
+</html>

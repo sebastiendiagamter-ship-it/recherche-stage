@@ -1,0 +1,42 @@
+{
+  "_aide": "Recherche du matin. pays : pays fouillés sur EURES (code à 2 lettres). motsCles : domaines recherchés, en anglais surtout (les annonces sont souvent en anglais) ; l'appli en ajoute après l'étude du CV. publieeDepuis : âge maximum des annonces en jours. Les stages (type « internship ») sont tous gardés s'ils touchent un domaine ; les jobs d'été doivent avoir le domaine dans leur intitulé.",
+  "periode": { "debut": "2027-06-08", "fin": "2027-08-22" },
+  "pays": [
+    { "code": "mt", "nom": "Malte" },
+    { "code": "gr", "nom": "Grèce" },
+    { "code": "es", "nom": "Espagne" },
+    { "code": "cy", "nom": "Chypre" },
+    { "code": "ie", "nom": "Irlande" },
+    { "code": "pt", "nom": "Portugal" },
+    { "code": "hr", "nom": "Croatie" },
+    { "code": "it", "nom": "Italie" }
+  ],
+  "motsCles": [
+    "sales",
+    "marketing",
+    "communication",
+    "social media",
+    "digital marketing",
+    "business development",
+    "customer service",
+    "guest relations",
+    "front office",
+    "receptionist",
+    "hotel",
+    "tourism",
+    "events",
+    "comercial",
+    "recepcionista"
+  ],
+  "publieeDepuis": 45,
+  "pagesStages": 3,
+  "pagesEte": 1,
+  "maxDetails": 450,
+  "exclusions": {
+    "mots": [],
+    "employeurs": [],
+    "contrats": [],
+    "tempsPartiel": false,
+    "sites": []
+  }
+}
