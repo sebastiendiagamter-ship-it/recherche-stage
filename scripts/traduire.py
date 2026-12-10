@@ -64,8 +64,13 @@ def traduire_texte(texte, src):
             continue
         puce = re.match(r'^([-•*]\s+)', s)
         corps = s[puce.end():] if puce else s
-        sortie.append(('- ' if puce else '') + trad.translate(corps, src, 'fr'))
+        sortie.append(('- ' if puce else '') + propre(trad.translate(corps, src, 'fr')))
     return '\n'.join(sortie)
+
+def propre(t):
+    """Petites retouches typographiques (« l ' enquête » -> « l'enquête »)."""
+    t = re.sub(r"\b([lLdDjJnNsScCmMtT]|qu|Qu|jusqu|lorsqu|puisqu) ?['’] ", r"\1'", t)
+    return re.sub(r"\s+([,.])", r"\1", t).strip()
 
 def main():
     j = json.loads(FICHIER.read_text(encoding='utf-8'))
@@ -91,7 +96,7 @@ def main():
             francaises += 1
             continue
         try:
-            o['intituleFr'] = trad.translate(o.get('intitule', ''), src, 'fr').strip()
+            o['intituleFr'] = propre(trad.translate(o.get('intitule', ''), src, 'fr'))
             desc, coupee = couper(str(o.get('description') or ''))
             fr = traduire_texte(desc, src)
             if coupee:
