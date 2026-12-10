@@ -1,0 +1,124 @@
+"""Traduit en français les annonces de data/offres.json (champs intituleFr et descriptionFr).
+
+Lancé par le robot du matin, après la collecte. Utilise Argos Translate : un traducteur libre
+qui tourne sur la machine de GitHub, sans compte ni clé ni limite. Les modèles de langue
+(anglais, espagnol, italien, grec, portugais) sont téléchargés une fois puis gardés en cache.
+Les traductions déjà faites sont reprises par le robot : seules les nouvelles annonces passent ici.
+Le temps est limité (config.json : traductionMinutes) ; ce qui reste est traduit le lendemain.
+
+Usage : python3 scripts/traduire.py [--essai N]  (--essai : N annonces seulement, sans écrire)
+"""
+import json, os, re, sys, time
+from pathlib import Path
+
+RACINE = Path(__file__).resolve().parent.parent
+FICHIER = RACINE / 'data' / 'offres.json'
+config = json.loads((RACINE / 'config.json').read_text(encoding='utf-8'))
+MINUTES = float(config.get('traductionMinutes', 25))
+LONGUEUR = int(config.get('traductionLongueur', 2500))
+LANGUES = ['en', 'es', 'it', 'el', 'pt']  # langues d'origine prises en charge (pivot par l'anglais)
+
+essai = int(sys.argv[sys.argv.index('--essai') + 1]) if '--essai' in sys.argv else 0
+debut = time.time()
+
+import argostranslate.package as paquets
+import argostranslate.translate as trad
+
+def installer():
+    voulus = {('en', 'fr')} | {(l, 'en') for l in LANGUES if l != 'en'}
+    deja = {(p.from_code, p.to_code) for p in paquets.get_installed_packages()}
+    manquants = voulus - deja
+    if not manquants:
+        return
+    paquets.update_package_index()
+    for p in paquets.get_available_packages():
+        if (p.from_code, p.to_code) in manquants:
+            print(f'Téléchargement du modèle {p.from_code} → {p.to_code}…', flush=True)
+            paquets.install_from_path(p.download())
+
+def langue_de(o):
+    l = (o.get('langue') or '').lower()[:2]
+    if l in LANGUES or l == 'fr':
+        return l
+    try:
+        from langdetect import detect
+        l = detect(f"{o.get('intitule', '')}. {str(o.get('description', ''))[:600]}")[:2]
+    except Exception:
+        l = 'en'
+    return l if l in LANGUES or l == 'fr' else 'en'
+
+def couper(texte):
+    if len(texte) <= LONGUEUR:
+        return texte, False
+    t = texte[:LONGUEUR]
+    i = t.rfind('\n')
+    return (t[:i] if i > LONGUEUR * 0.6 else re.sub(r'\s\S*$', '', t)), True
+
+def traduire_texte(texte, src):
+    """Ligne par ligne, pour garder les paragraphes et les listes (« - »)."""
+    sortie = []
+    for ligne in texte.split('\n'):
+        s = ligne.strip()
+        if not s or not re.search(r'[A-Za-zÀ-ÿΑ-Ωα-ω]', s):
+            sortie.append(ligne)
+            continue
+        puce = re.match(r'^([-•*]\s+)', s)
+        corps = s[puce.end():] if puce else s
+        sortie.append(('- ' if puce else '') + trad.translate(corps, src, 'fr'))
+    return '\n'.join(sortie)
+
+def main():
+    j = json.loads(FICHIER.read_text(encoding='utf-8'))
+    offres = j.get('offres', [])
+    etat = j.setdefault('etat', {})
+    rapport = etat.setdefault('Traduction', {'offres': 0, 'detail': []})
+    a_faire = [o for o in offres if not o.get('intituleFr') and (o.get('langue') or '')[:2] != 'fr' and not o.get('exemple')]
+    a_faire.sort(key=lambda o: (o.get('typeContrat') != 'STAGE', ''.join(chr(255 - ord(c)) for c in (o.get('dateCreation') or ''))))
+    if essai:
+        a_faire = a_faire[:essai]
+    if not a_faire:
+        print('Rien à traduire.')
+        return
+    installer()
+    print(f'Modèles prêts en {time.time() - debut:.0f} s. {len(a_faire)} annonces à traduire.', flush=True)
+    faites, francaises, erreurs = 0, 0, 0
+    for o in a_faire:
+        if time.time() - debut > MINUTES * 60:
+            break
+        src = langue_de(o)
+        if src == 'fr':
+            o['langue'] = 'fr'
+            francaises += 1
+            continue
+        try:
+            o['intituleFr'] = trad.translate(o.get('intitule', ''), src, 'fr').strip()
+            desc, coupee = couper(str(o.get('description') or ''))
+            fr = traduire_texte(desc, src)
+            if coupee:
+                fr += "\n\n[…] (Traduction du début de l'annonce : le texte complet est dans la version d'origine.)"
+            o['descriptionFr'] = fr
+            faites += 1
+            if essai:
+                print(f"\n--- {o.get('intitule')} ({src}) ---\n→ {o['intituleFr']}\n{fr[:700]}", flush=True)
+        except Exception as e:
+            erreurs += 1
+            print(f"Erreur sur {o.get('id')} : {e}", flush=True)
+    duree = time.time() - debut
+    reste = sum(1 for o in offres if not o.get('intituleFr') and (o.get('langue') or '')[:2] != 'fr')
+    print(f'{faites} annonces traduites en {duree / 60:.1f} min ({faites / max(1, duree) * 60:.0f} par minute), {reste} restantes.', flush=True)
+    if essai:
+        return
+    detail = [d for d in rapport.get('detail', []) if 'reprises' in d]
+    detail.insert(0, f"{faites} annonces traduites aujourd'hui (Argos Translate, en {duree / 60:.0f} min)")
+    if francaises:
+        detail.append(f'{francaises} annonces déjà en français')
+    if erreurs:
+        detail.append(f'{erreurs} erreurs')
+    if reste:
+        detail.append(f'{reste} encore à traduire (prochains passages)')
+    rapport['offres'] = faites
+    rapport['detail'] = detail
+    FICHIER.write_text(json.dumps(j, ensure_ascii=False, indent=1), encoding='utf-8')
+
+if __name__ == '__main__':
+    main()

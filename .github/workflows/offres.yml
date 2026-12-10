@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: write
-  models: read   # traduction des annonces avec GitHub Models (gratuit)
 
 concurrency:
   group: offres
@@ -21,10 +20,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Récupérer et traduire les stages à l'étranger (EURES, Workable)
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Récupérer les stages à l'étranger (EURES, Workable)
         run: node scripts/fetch-offres.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Garder en cache le traducteur et ses modèles de langue
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.local/share/argos-translate
+            ~/.local/cache/argos-translate
+          key: argos-v1
+      - name: Installer le traducteur (Argos Translate)
+        run: |
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet argostranslate langdetect
+      - name: Traduire les nouvelles annonces en français
+        run: python3 scripts/traduire.py
       - name: Enregistrer si changement
         run: |
           git config user.name "offres-bot"

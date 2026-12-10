@@ -154,6 +154,7 @@ async function eures() {
           if ((x.creationDate || 0) < limite) continue;
           recentes++;
           if (!contientMots(x.title, mots)) continue; // le domaine doit être dans l'intitulé
+          if (x.positionOfferingCode !== 'internship' && (TROP_HAUT.test(x.title) || HORS_SUJET.test(x.title))) continue; // pas un poste pour une stagiaire
           if (!gardees.has(x.id)) { gardees.set(x.id, { brut: x, type: x.positionOfferingCode === 'internship' ? 'stage' : 'ete' }); nEte++; }
         }
         if (lot.length < 50 || !recentes) break;
@@ -231,7 +232,11 @@ function depuisEures(x, d, type) {
 const NOMS_ANGLAIS = { mt: 'Malta', gr: 'Greece', es: 'Spain', cy: 'Cyprus', ie: 'Ireland', pt: 'Portugal', hr: 'Croatia', it: 'Italy', nl: 'Netherlands', de: 'Germany', at: 'Austria', be: 'Belgium' };
 // Mots d'un intitulé de stage, en évitant « internal », « international »…
 const MOT_STAGE = /\b(intern|interns|internship|internships|trainee|trainees|traineeship|stagiaire|stage|praktikant|praktikum|practicas|prácticas|becario|becaria|tirocinio|tirocinante|stagista|estagio|estágio|estagiario|estagiário)\b/i;
-const HOTELLERIE = /\b(hotel|hotels|resort|resorts|hospitality|tourism|travel|guest|front office|reception)\b/i;
+const HOTELLERIE = /\b(hotel|hotels|resort|resorts|hospitality|tourism|villas?|suites)\b/i;
+const DOMAINE_TITRE = /\b(sales|marketing|communications?|social media|brand|digital|content|events?|pr|public relations|business development|commercial|customer|guest|front office|front desk|reception|receptionist|concierge|tourism|travel|hospitality|hotel|rooms division|revenue|e-?commerce|retail)\b/i;
+const HORS_SUJET = /\b(engineer|engineering|developer|software|technician|data scien|machine learning|\bai\b|lawyer|legal|accountant|accounting|audit|nurse|medical|chef|cook|pastry|kitchen|mechanic|electric|plumber|driver|warehouse|cleaner|housekeep|pest|laborator|pharma|construction|architect)\b/i;
+const TROP_HAUT = /\b(senior|manager|director|head|lead|chief|supervisor|principal|vp|vice president)\b/i;
+const DEBUTANT = /\b(junior|assistant|agent|associate|representative|coordinator|host|hostess|receptionist|ambassador|seasonal|summer|trainee|intern)\b/i;
 async function workable() {
   const out = new Map();
   const requetes = ['intern', 'internship', 'trainee', ...motsCles];
@@ -260,11 +265,17 @@ async function workable() {
           if (!lieuOk) continue;
           const titre = x.title || '';
           const texte = `${titre} ${sansHtml(x.description || '').slice(0, 3000)}`;
+          if (HORS_SUJET.test(titre)) continue;
           if (stage) {
             if (!MOT_STAGE.test(titre)) continue;
-            // un stage doit toucher un domaine recherché, ou l'hôtellerie
-            if (!(motsCles.some((m) => contientMots(texte, motsSignificatifs(m))) || HOTELLERIE.test(texte) || HOTELLERIE.test(x.company?.title || ''))) continue;
-          } else if (!mots.length || !contientMots(titre, mots)) continue;
+            // un stage doit avoir un domaine recherché dans son intitulé, ou être dans un hôtel
+            const hotel = HOTELLERIE.test(x.company?.title || '') || /\b(hotel|resort|hospitality)\b/i.test(sansHtml(x.company?.description || '').slice(0, 600));
+            if (!(motsCles.some((m) => contientMots(titre, motsSignificatifs(m))) || DOMAINE_TITRE.test(titre) || hotel)) continue;
+          } else {
+            if (!mots.length || !contientMots(titre, mots)) continue;
+            if (TROP_HAUT.test(titre)) continue; // postes à responsabilité : pas pour une stagiaire
+            if (!(ETE.test(norm(texte)) || DEBUTANT.test(titre))) continue; // job d'été ou poste de débutant
+          }
           out.set(x.id, depuisWorkable(x, p));
           n++;
         }
@@ -315,64 +326,16 @@ function depuisWorkable(x, p) {
   };
 }
 
-/* ---------- TRADUCTION EN FRANÇAIS (GitHub Models, gratuit avec le jeton du robot) ----------
-   Les traductions déjà faites sont reprises du fichier de la veille : seules les nouvelles annonces sont traduites. */
-const MODELES = ['openai/gpt-4.1-mini', 'openai/gpt-4o-mini'];
-const LOT = 5, LONGUEUR = 1500;
-async function traduire(offres, ancien) {
-  const jeton = process.env.GITHUB_TOKEN;
+/* ---------- TRADUCTION : reprise des traductions de la veille ----------
+   La traduction elle-même est faite ensuite par scripts/traduire.py (Argos Translate, dans le robot). */
+function reprendreTraductions(offres, ancien) {
   const deja = new Map((ancien?.offres || []).filter((o) => o.intituleFr).map((o) => [o.id, o]));
   let reprises = 0;
   for (const o of offres) {
     const a = deja.get(o.id);
     if (a && a.intitule === o.intitule) { o.intituleFr = a.intituleFr; o.descriptionFr = a.descriptionFr; reprises++; }
   }
-  const aFaire = offres.filter((o) => !o.intituleFr && o.langue !== 'fr')
-    .sort((a, b) => (b.typeContrat === 'STAGE') - (a.typeContrat === 'STAGE') || (b.dateCreation || '').localeCompare(a.dateCreation || ''));
-  const maxRequetes = Number(config.traductionsParJour || 110);
-  const rapport = { offres: 0, detail: [`${reprises} traductions reprises de la veille`] };
-  etat.Traduction = rapport;
-  if (!jeton) { rapport.detail.push('pas de jeton : traduction ignorée'); return; }
-  let modele = 0, requetes = 0, faites = 0;
-  for (let i = 0; i < aFaire.length && requetes < maxRequetes; i += LOT) {
-    const lot = aFaire.slice(i, i + LOT);
-    const entree = lot.map((o) => {
-      const d = String(o.description || '');
-      return { id: o.id, titre: o.intitule, texte: d.length > LONGUEUR ? d.slice(0, LONGUEUR).replace(/\s\S*$/, '') + ' […]' : d };
-    });
-    const corps = {
-      model: MODELES[modele], temperature: 0.2, response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: 'Tu traduis des annonces de stage et d’emploi en français naturel et clair, pour une étudiante française. Garde les noms propres (entreprises, hôtels, lieux, logiciels), les montants et les dates. Conserve les retours à la ligne et les listes (« - »). Ne résume pas, n’ajoute rien. Si un texte se termine par « […] », garde « […] » à la fin. Réponds uniquement en JSON : {"annonces":[{"id":"…","titre":"…","texte":"…"}]}, dans le même ordre.' },
-        { role: 'user', content: JSON.stringify({ annonces: entree }) },
-      ],
-    };
-    let r;
-    try {
-      requetes++;
-      r = await fetch('https://models.github.ai/inference/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${jeton}`, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(corps) });
-    } catch (e) { rapport.detail.push('réseau : ' + e.message); break; }
-    if (r.status === 429) { rapport.detail.push('limite gratuite du jour atteinte : la suite sera traduite demain'); break; }
-    if (!r.ok) {
-      const msg = (await r.text()).slice(0, 200);
-      if ((r.status === 400 || r.status === 404) && modele < MODELES.length - 1) { modele++; i -= LOT; continue; }
-      rapport.detail.push(`erreur ${r.status} : ${msg}`); break;
-    }
-    try {
-      const j = await r.json();
-      const rep = JSON.parse(j.choices?.[0]?.message?.content || '{}').annonces || [];
-      for (const t of rep) {
-        const o = lot.find((x) => x.id === t.id);
-        if (o && t.titre) { o.intituleFr = String(t.titre).trim(); o.descriptionFr = String(t.texte || '').trim(); faites++; }
-      }
-    } catch (e) { rapport.detail.push('réponse illisible : ' + e.message); }
-    await sleep(4500); // la limite gratuite est d'environ 15 requêtes par minute
-  }
-  rapport.offres = faites;
-  rapport.detail.unshift(`${faites} annonces traduites aujourd'hui (${MODELES[modele]})`);
-  const restantes = offres.filter((o) => !o.intituleFr && o.langue !== 'fr').length;
-  if (restantes) rapport.detail.push(`${restantes} encore à traduire (prochains passages)`);
-  console.log(rapport.detail.join(' · '));
+  etat.Traduction = { offres: 0, detail: [`${reprises} traductions reprises de la veille`] };
 }
 
 /* ---------- Passage du jour ---------- */
@@ -443,7 +406,7 @@ offres = offres.filter((o) => {
 etat.Exclusions = { detail: [`${avant - offres.length} annonces non récupérées (règles posées dans l'appli)`] };
 
 offres.sort((a, b) => (b.dateCreation || '').localeCompare(a.dateCreation || ''));
-await traduire(offres, ancien);
+reprendreTraductions(offres, ancien);
 await mkdir(new URL('../data/', import.meta.url), { recursive: true });
 await writeFile(fichier, JSON.stringify({ genere: new Date().toISOString(), sources, etat, motsCles, pays, nombre: offres.length, offres }, null, 1));
 console.log(`${offres.length} offres écrites (${sources.join(' + ')})`);
