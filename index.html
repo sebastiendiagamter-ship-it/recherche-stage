@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mon stage d'été</title>
 <meta name="theme-color" content="#0E5E6F">
-<meta name="version-appli" content="20261210-063230">
+<meta name="version-appli" content="20261210-070903">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -215,6 +215,8 @@ main{flex:1;min-width:0;padding:calc(14px + env(safe-area-inset-top)) 14px calc(
 .rangee .btn{flex:0 0 auto}
 input[type=range]{padding:0;border:0;accent-color:var(--pri)}
 .rayon{font-weight:800;color:var(--pri)}
+.trad{font-size:13px;color:var(--muted);margin:6px 0 10px}
+.trad .lien{background:none;border:0;padding:0;color:var(--pri);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
 .o-pastilles{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .o-pastilles span{font-size:12px;font-weight:600;background:var(--or-soft);color:var(--or-fonce);border-radius:999px;padding:2px 9px}
 .cases-pays{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}
@@ -595,7 +597,7 @@ function contientMetier(texteNorm, expr) {
   return mots.every((m) => racinesMot(m).some((r) => t.includes(' ' + r)));
 }
 function scorer(o) {
-  const t = norm(o.intitule + ' ' + (o.metier || '')), d = norm(o.description);
+  const t = norm(o.intitule + ' ' + (o.intituleFr || '') + ' ' + (o.metier || '')), d = norm(o.description + ' ' + (o.descriptionFr || ''));
   // Métiers du profil + métiers suivis par le robot (config.json), pour que leurs annonces soient bien classées
   const mc = [...new Set([...motsListe(S.profil.motsCles), ...motsListe((META?.motsCles || []).join(','))])], ex = motsListe(S.profil.exclure);
   if (ex.some((m) => t.includes(m))) return -1;
@@ -828,7 +830,7 @@ function vueOffres() {
   for (const o of l) for (const g of new Set(sourcesOffre(o).map((x) => x.groupe))) sourcesDispo[g] = (sourcesDispo[g] || 0) + 1;
   if (filtres.source && !sourcesDispo[filtres.source]) filtres.source = '';
   if (filtres.source) l = l.filter((o) => sourcesOffre(o).some((x) => x.groupe === filtres.source));
-  if (filtres.q) { const q = motsListe(filtres.q.replace(/\s+/g, ',')); l = l.filter((o) => { const t = norm([o.intitule, o.entreprise, o.lieu, o.description].join(' ')); return q.every((m) => t.includes(m)); }); }
+  if (filtres.q) { const q = motsListe(filtres.q.replace(/\s+/g, ',')); l = l.filter((o) => { const t = norm([o.intitule, o.intituleFr, o.entreprise, o.lieu, o.description, o.descriptionFr].join(' ')); return q.every((m) => t.includes(m)); }); }
   const tri = { score: (a, b) => b.score - a.score || (b.dateCreation || '').localeCompare(a.dateCreation || ''), date: (a, b) => (b.dateCreation || '').localeCompare(a.dateCreation || ''), distance: (a, b) => (a.dist ?? 999) - (b.dist ?? 999) }[filtres.tri];
   l.sort(tri);
 
@@ -1004,6 +1006,15 @@ function salaireDe(o) {
   }
   return '';
 }
+// Annonce affichée en français quand le robot l'a traduite ; l'original reste à un clic
+const enVO = (o) => !!(filtres.original && filtres.original[o.id]);
+const titreAff = (o) => (!enVO(o) && o.intituleFr) || o.intitule;
+const texteAff = (o) => (!enVO(o) && o.descriptionFr) || o.description;
+const doitTraduire = (o) => !o.intituleFr && o.langue !== 'fr' && !/^(fr)$/.test(o.langue || '') && !o.manuel;
+function lienGoogleTraduction(o) {
+  const t = `${o.intitule}\n\n${String(o.description || '').slice(0, 4500)}`;
+  return `https://translate.google.com/?sl=auto&tl=fr&op=translate&text=${encodeURIComponent(t)}`;
+}
 // Lieu affiché : ville ou région, puis pays
 const lieuOffre = (o) => (o.pays ? String(o.lieu || nomPays(o.pays)) : lieuCourt(o.lieu));
 function pastillesHTML(o) {
@@ -1019,7 +1030,7 @@ function carteOffreHTML(o) {
     <div class="o-top">
       <div class="o-txt">
         ${NOUVELLES.has(o.id) ? '<div class="o-nouv">Nouvelle</div>' : ''}
-        <h3>${esc(o.intitule)}</h3>
+        <h3>${esc(titreAff(o))}</h3>
         <div class="o-meta">${esc(o.entreprise || 'Entreprise non précisée')} · ${DRAPEAUX[o.pays] || ''} ${esc(lieuOffre(o))}</div>
         ${salaireDe(o) ? `<div class="o-sal">💶 ${esc(salaireDe(o))}</div>` : ''}
         ${pastillesHTML(o)}
@@ -1035,7 +1046,7 @@ function carteOffreHTML(o) {
   </article>`;
 }
 // D'où vient l'annonce : groupe (pour le filtre) et libellé affiché sur la carte
-const ORDRE_SOURCES = ['Employeurs suivis', 'Alertes e-mail', 'EURES', 'Jooble', 'Choisir le Service Public', 'Ajout manuel'];
+const ORDRE_SOURCES = ['EURES', 'Workable', 'Ajout manuel'];
 function origine(o) {
   const s = String(o.source || '');
   if (/\(alerte e-mail\)/.test(s)) { const n = s.replace(/\s*\(alerte e-mail\)/, ''); return { groupe: 'Alertes e-mail', libelle: '📧 Alerte e-mail ' + n, site: n, court: 'Alerte ' + n }; }
@@ -1043,6 +1054,7 @@ function origine(o) {
   if (o.manuel || s === 'Ajout manuel') return { groupe: 'Ajout manuel', libelle: '✍️ Ajout manuel', site: '', court: 'Ajout manuel' };
   if (/Service Public/i.test(s)) return { groupe: 'Choisir le Service Public', libelle: '🏛️ Choisir le Service Public', site: 'Choisir le Service Public', court: 'Service Public' };
   if (/^EURES/.test(s)) return { groupe: 'EURES', libelle: '🇪🇺 EURES', site: 'EURES', court: 'EURES' };
+  if (/^Workable/.test(s)) return { groupe: 'Workable', libelle: '💼 Workable', site: 'Workable', court: 'Workable' };
   if (/France Travail/i.test(s)) return { groupe: 'France Travail', libelle: 'France Travail', site: 'France Travail', court: 'France Travail' };
   return { groupe: s || 'Autre', libelle: s || 'Autre', site: s, court: s || 'Autre' };
 }
@@ -1065,7 +1077,7 @@ function dessinerCarteOffres(l) {
     const coul = o.score >= 70 ? '#2e7d4f' : o.score >= 45 ? '#1f5f8b' : '#8a8f99';
     const bulle = document.createElement('div');
     bornes.extend([o.lat, o.lng]);
-    bulle.innerHTML = `<b>${esc(o.intitule)}</b><br>${esc(o.entreprise)} · ${esc(lieuOffre(o))}<br><button class="btn mini pri" style="margin-top:6px">Voir l'offre</button>`;
+    bulle.innerHTML = `<b>${esc(titreAff(o))}</b><br>${esc(o.entreprise)} · ${esc(lieuOffre(o))}<br><button class="btn mini pri" style="margin-top:6px">Voir l'offre</button>`;
     bulle.querySelector('button').addEventListener('click', () => ouvrirOffre(o.id));
     L.circleMarker([o.lat, o.lng], { radius: 8, color: '#fff', weight: 1.5, fillColor: coul, fillOpacity: 0.9 })
       .addTo(carteOffres)
@@ -1082,19 +1094,20 @@ function ouvrirOffre(id) {
   const e = etatOffre(id), c = candPourOffre(id);
   const dist = null;
   ouvrir(`
-    <div class="f-entete"><div><h2>${esc(o.intitule)}</h2><div class="sous">${esc(o.entreprise || 'Entreprise non précisée')} · ${DRAPEAUX[o.pays] || ''} ${esc(lieuOffre(o))}${dist != null ? ` · ${dist} km` : ''}</div>${pastillesHTML(o)}</div><button class="fermer" data-act="fermer" aria-label="Fermer">×</button></div>
+    <div class="f-entete"><div><h2>${esc(titreAff(o))}</h2><div class="sous">${esc(o.entreprise || 'Entreprise non précisée')} · ${DRAPEAUX[o.pays] || ''} ${esc(lieuOffre(o))}${dist != null ? ` · ${dist} km` : ''}</div>${pastillesHTML(o)}</div><button class="fermer" data-act="fermer" aria-label="Fermer">×</button></div>
     <div class="tags">${o.typeContratLibelle || o.typeContrat ? `<span class="tag pri">${esc(o.typeContratLibelle || o.typeContrat)}</span>` : ''}${o.dureeTravail ? `<span class="tag">${esc(o.dureeTravail)}</span>` : ''}${salaireDe(o) ? `<span class="tag sal">💶 ${esc(salaireDe(o))}</span>` : ''}${o.experience ? `<span class="tag">${esc(o.experience)}</span>` : ''}<span class="tag">Publiée ${esc(ilya(o.dateCreation))}</span><span class="tag src">${esc(libelleSources(o))}</span></div>
     ${o.typeContrat && o.typeContrat !== 'STAGE' ? '<div class="bandeau info" style="margin-top:12px">💡 Ce n’est pas annoncé comme un stage : dans ta lettre, propose de faire ce poste <b>en stage conventionné de 1 à 3 mois cet été</b> (l’IUT fournit la convention). Beaucoup d’hôtels acceptent.</div>' : ''}
     ${o.courriel ? `<div class="sous" style="margin-top:8px">✉️ Candidature par e-mail : <a href="mailto:${esc(o.courriel)}">${esc(o.courriel)}</a></div>` : ''}
     ${o.disparue ? '<div class="bandeau warn" style="margin-top:12px">⚠️ Cette annonce n’apparaît plus dans les recherches du robot : elle a peut-être été pourvue ou retirée (ou elle a plus d’un mois). Vérifie le lien avant de postuler.</div>' : ''}
     <div class="actions" style="margin:14px 0">
-      ${o.url ? `<a class="btn" href="${esc(o.url)}" target="_blank" rel="noopener">${o.source === 'EURES' ? 'Voir l’annonce et postuler ↗' : 'Voir l’offre d’origine ↗'}</a>` : ''}
+      ${o.url ? `<a class="btn" href="${esc(o.url)}" target="_blank" rel="noopener">${['EURES', 'Workable'].includes(o.source) ? 'Voir l’annonce et postuler ↗' : 'Voir l’offre d’origine ↗'}</a>` : ''}
       ${sourcesOffre(o).slice(1).filter((x) => x.url).map((x) => `<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">Sur ${esc(x.court)} ↗</a>`).join('')}
       ${c ? `<button class="btn pri" data-act="ouvrirCand" data-id="${esc(c.id)}">Ma candidature (${esc(STATUTS[c.statut])})</button>` : `<button class="btn pri" data-act="postuler" data-id="${esc(id)}">✍️ Je postule : préparer ma candidature</button>`}
       <button class="btn ${e === 'gardee' ? 'garde' : ''}" data-act="garder" data-id="${esc(id)}" data-reouvrir="1">${e === 'gardee' ? '★ Gardée' : '☆ Garder'}</button>
       <button class="btn" data-act="ecarter" data-id="${esc(id)}" data-fermer="1">${e === 'ecartee' ? 'Remettre' : 'Écarter'}</button>
     </div>
-    <div class="desc">${surligner(mettreEnPage(String(o.description || '').replace(/\(Extrait de l.annonce : /, '(Extrait de l’annonce, ').replace(/&#0*39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\((.+?) : annonce reçue par alerte e-mail\.\)/, '(Annonce reçue par alerte e-mail $1.)')))}</div>
+    ${o.intituleFr ? `<div class="trad">${enVO(o) ? '📄 Annonce d’origine' : '🇫🇷 Traduit automatiquement'} · <button class="lien" data-act="langueOffre" data-id="${esc(id)}">${enVO(o) ? 'Voir en français' : 'Voir l’original'}</button></div>` : o.description && doitTraduire(o) ? `<div class="trad">Pas encore traduite (le robot la traduira lors d’un prochain passage) · <a href="${esc(lienGoogleTraduction(o))}" target="_blank" rel="noopener">Traduire avec Google ↗</a></div>` : ''}
+    <div class="desc">${surligner(mettreEnPage(String(texteAff(o) || '').replace(/\(Extrait de l.annonce : /, '(Extrait de l’annonce, ').replace(/&#0*39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\((.+?) : annonce reçue par alerte e-mail\.\)/, '(Annonce reçue par alerte e-mail $1.)')))}</div>
     ${o.entrepriseDescription ? `<div class="section"><h3>L'entreprise</h3><div class="sous" style="white-space:pre-line">${esc(o.entrepriseDescription)}</div></div>` : ''}
   `);
 }
@@ -1347,7 +1360,7 @@ function ouvrirCandidature(id) {
   const o = c.offre || {};
   const modeClaude = D.claudeCle ? 'Rédiger avec Claude' : 'Préparer dans Claude';
   ouvrir(`
-    <div class="f-entete"><div><h2>${esc(o.intitule)}</h2><div class="sous">${esc(o.entreprise || '')}${o.lieu ? ' · ' + esc(lieuCourt(o.lieu)) : ''}</div></div><button class="fermer" data-act="fermer">×</button></div>
+    <div class="f-entete"><div><h2>${esc(o.intituleFr || o.intitule)}</h2><div class="sous">${esc(o.entreprise || '')}${o.lieu ? ' · ' + esc(o.pays ? o.lieu : lieuCourt(o.lieu)) : ''}${o.intituleFr ? ` · <i>${esc(o.intitule)}</i>` : ''}</div></div><button class="fermer" data-act="fermer">×</button></div>
     <div class="actions" style="margin-top:0">
       ${o.url ? `<a class="btn" href="${esc(o.url)}" target="_blank" rel="noopener">Page de l'offre / postuler ↗</a>` : ''}
       <button class="btn" data-act="voirOffre" data-id="${esc(c.offreId)}">Relire l'annonce</button>
@@ -1854,7 +1867,7 @@ function carteSourcesHTML() {
     else txt = e.offres == null ? det.join(' · ') : `${e.offres} annonce${e.offres > 1 ? 's' : ''}${det.length ? ` (${det.join(', ')})` : ''}${e.repris ? ` · ${e.repris} reprises de la veille` : ''}`;
     return `<li><b>${esc(libelles[nom] || nom)}</b> : ${esc(txt)}</li>`;
   };
-  const lignes = Object.keys(etat).filter((n) => /^EURES/.test(n) || n === 'Exemple').map((n) => { libelles[n] ||= n.replace(/^EURES /, '🇪🇺 EURES · '); return ligne(n); }).join('');
+  const lignes = Object.keys(etat).filter((n) => /^(EURES|Workable)/.test(n) || ['Exemple', 'Traduction'].includes(n)).map((n) => { libelles[n] ||= n.replace(/^EURES /, '🇪🇺 EURES · ').replace(/^Workable /, '💼 Workable · ').replace(/^Traduction$/, '🇫🇷 Traduction en français'); return ligne(n); }).join('');
   return `<div class="carte" id="carteSources"><h2>Sources des annonces</h2>
       <p class="note">Dernier passage du robot : <b>${esc(quand)}</b>. Il passe chaque matin vers 6 h.</p>
       ${lignes ? `<ul class="sources">${lignes}</ul>` : ''}
@@ -2177,6 +2190,7 @@ document.addEventListener('click', (e) => {
       else ouvrirEcarter(id);
       break;
     case 'confirmerEcarter': confirmerEcarter(id); break;
+    case 'langueOffre': filtres.original = { ...(filtres.original || {}), [id]: !enVO({ id }) }; ouvrirOffre(id); break;
     case 'oterRegle': oterRegle(el.dataset.type, v); break;
     case 'liste': filtres.liste = v; vueOffres(); break;
     case 'mode': filtres.mode = filtres.mode === 'liste' ? 'carte' : 'liste'; rendre(); break;

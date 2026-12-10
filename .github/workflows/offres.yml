@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  models: read   # traduction des annonces avec GitHub Models (gratuit)
 
 concurrency:
   group: offres
@@ -20,7 +21,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Récupérer les stages et jobs d'été à l'étranger (EURES)
+      - name: Récupérer et traduire les stages à l'étranger (EURES, Workable)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/fetch-offres.mjs
       - name: Enregistrer si changement
         run: |

@@ -71,7 +71,7 @@ function lieuDe(x, detailLieu) {
     pays: (cp === 'EL' ? 'GR' : cp).toLowerCase(),
     paysNom: p[0],
     region: r ? r[0] : '',
-    lieu: [ville || (r ? r[0] : ''), p[0]].filter(Boolean).join(', '),
+    lieu: [...new Set([ville || (r ? r[0] : ''), p[0]].filter(Boolean))].join(', '),
     lat: base ? base[1] + dLat : null,
     lng: base ? base[2] + dLng : null,
     zoneLarge: !ville && !r, // seul le pays est connu
@@ -226,6 +226,155 @@ function depuisEures(x, d, type) {
   };
 }
 
+/* ---------- WORKABLE (recherche publique de jobs.workable.com, sans clé) ----------
+   Beaucoup d'hôtels grecs, chypriotes et maltais y publient leurs postes de stagiaire (« Trainee ») pour la saison. */
+const NOMS_ANGLAIS = { mt: 'Malta', gr: 'Greece', es: 'Spain', cy: 'Cyprus', ie: 'Ireland', pt: 'Portugal', hr: 'Croatia', it: 'Italy', nl: 'Netherlands', de: 'Germany', at: 'Austria', be: 'Belgium' };
+// Mots d'un intitulé de stage, en évitant « internal », « international »…
+const MOT_STAGE = /\b(intern|interns|internship|internships|trainee|trainees|traineeship|stagiaire|stage|praktikant|praktikum|practicas|prácticas|becario|becaria|tirocinio|tirocinante|stagista|estagio|estágio|estagiario|estagiário)\b/i;
+const HOTELLERIE = /\b(hotel|hotels|resort|resorts|hospitality|tourism|travel|guest|front office|reception)\b/i;
+async function workable() {
+  const out = new Map();
+  const requetes = ['intern', 'internship', 'trainee', ...motsCles];
+  for (const p of pays) {
+    const nomPays = NOMS_ANGLAIS[p.code] || p.nomAnglais;
+    if (!nomPays) continue;
+    let n = 0, echecs = 0;
+    for (const q of requetes) {
+      if (echecs >= 3) break;
+      const stage = ['intern', 'internship', 'trainee'].includes(q);
+      const mots = motsSignificatifs(q);
+      let jeton = '';
+      for (let page = 1; page <= (stage ? 4 : 2); page++) {
+        const qs = new URLSearchParams({ query: q, location: nomPays });
+        if (jeton) qs.set('pageToken', jeton);
+        let j = null;
+        try {
+          const r = await fetch(`https://jobs.workable.com/api/v1/jobs?${qs}`, { headers: { Accept: 'application/json', 'User-Agent': enTete['User-Agent'] } });
+          if (!r.ok) throw new Error(`Workable ${r.status}`);
+          j = await r.json();
+        } catch (e) { echecs++; ratees.push(`Workable ${p.nom} « ${q} » : ${e.message}`); await sleep(3000); break; }
+        for (const x of j.jobs || []) {
+          if (out.has(x.id)) continue;
+          if (new Date(x.created || 0).getTime() < limite - 120 * 864e5) continue; // les hôtels publient tôt la saison suivante
+          const lieuOk = x.location?.countryName === nomPays || (x.locations || []).some((l) => l.endsWith(nomPays));
+          if (!lieuOk) continue;
+          const titre = x.title || '';
+          const texte = `${titre} ${sansHtml(x.description || '').slice(0, 3000)}`;
+          if (stage) {
+            if (!MOT_STAGE.test(titre)) continue;
+            // un stage doit toucher un domaine recherché, ou l'hôtellerie
+            if (!(motsCles.some((m) => contientMots(texte, motsSignificatifs(m))) || HOTELLERIE.test(texte) || HOTELLERIE.test(x.company?.title || ''))) continue;
+          } else if (!mots.length || !contientMots(titre, mots)) continue;
+          out.set(x.id, depuisWorkable(x, p));
+          n++;
+        }
+        jeton = j.nextPageToken;
+        if (!jeton || !(j.jobs || []).length) break;
+        await sleep(700);
+      }
+      await sleep(500);
+    }
+    etat[`Workable ${p.nom || p.code}`] = { offres: n, detail: [`${[...out.values()].filter((o) => o.pays === p.code && o.typeContrat === 'STAGE').length} stages`] };
+    console.log(`Workable ${p.nom} : ${n} annonces`);
+  }
+  return [...out.values()];
+}
+function depuisWorkable(x, p) {
+  const titre = sansHtml(x.title);
+  const description = htmlVersTexte([x.description, x.requirementsSection ? '<h3>Profil recherché</h3>' + x.requirementsSection : '', x.benefitsSection ? '<h3>Avantages</h3>' + x.benefitsSection : ''].join(''));
+  const t = norm(`${titre} ${description}`);
+  const et = String(x.employmentType || '').toLowerCase();
+  const contrat = MOT_STAGE.test(titre) || et.includes('intern') ? 'STAGE' : /temporary|contract|seasonal/.test(et) ? 'CDD' : /full/.test(et) && !ETE.test(t) ? '' : ETE.test(t) ? 'SAI' : '';
+  const c = PAYS[p.code.toUpperCase()] || [p.nom, null, null];
+  const [dLat, dLng] = decalage(x.id);
+  const ville = x.location?.city || '';
+  const salaire = (description.match(/[0-9][0-9\s .,]*\s?(€|eur)[^.\n]{0,40}(gross|net|month|monthly|brut|mois)/i) || [''])[0].trim();
+  return {
+    id: 'WK' + x.id,
+    source: 'Workable',
+    intitule: titre,
+    description,
+    entreprise: sansHtml(x.company?.title || ''),
+    entrepriseDescription: sansHtml(x.company?.description || '').slice(0, 800),
+    entrepriseUrl: x.company?.website || '',
+    pays: p.code, paysNom: c[0], region: x.location?.subregion || '',
+    lieu: [ville, c[0]].filter(Boolean).join(', '),
+    lat: c[1] != null ? c[1] + dLat : null, lng: c[2] != null ? c[2] + dLng : null,
+    zoneLarge: !ville,
+    typeContrat: contrat,
+    typeContratLibelle: contrat === 'STAGE' ? 'Stage' : contrat === 'SAI' ? 'Saisonnier' : contrat,
+    dureeTravail: /part/.test(et) ? 'Temps partiel' : /full/.test(et) ? 'Temps plein' : '',
+    salaire: salaire.length < 90 ? salaire : '',
+    experience: '', metier: '',
+    langue: (x.language || '').toLowerCase(),
+    ete: ETE.test(t), loge: LOGE.test(t), remunere: !!salaire || REMUNERE.test(t), anglais: (x.language || '') === 'en' || ANGLAIS.test(t),
+    courriel: '',
+    dateCreation: new Date(x.created).toISOString(),
+    dateActualisation: new Date(x.updated || x.created).toISOString(),
+    url: x.url,
+  };
+}
+
+/* ---------- TRADUCTION EN FRANÇAIS (GitHub Models, gratuit avec le jeton du robot) ----------
+   Les traductions déjà faites sont reprises du fichier de la veille : seules les nouvelles annonces sont traduites. */
+const MODELES = ['openai/gpt-4.1-mini', 'openai/gpt-4o-mini'];
+const LOT = 5, LONGUEUR = 1500;
+async function traduire(offres, ancien) {
+  const jeton = process.env.GITHUB_TOKEN;
+  const deja = new Map((ancien?.offres || []).filter((o) => o.intituleFr).map((o) => [o.id, o]));
+  let reprises = 0;
+  for (const o of offres) {
+    const a = deja.get(o.id);
+    if (a && a.intitule === o.intitule) { o.intituleFr = a.intituleFr; o.descriptionFr = a.descriptionFr; reprises++; }
+  }
+  const aFaire = offres.filter((o) => !o.intituleFr && o.langue !== 'fr')
+    .sort((a, b) => (b.typeContrat === 'STAGE') - (a.typeContrat === 'STAGE') || (b.dateCreation || '').localeCompare(a.dateCreation || ''));
+  const maxRequetes = Number(config.traductionsParJour || 110);
+  const rapport = { offres: 0, detail: [`${reprises} traductions reprises de la veille`] };
+  etat.Traduction = rapport;
+  if (!jeton) { rapport.detail.push('pas de jeton : traduction ignorée'); return; }
+  let modele = 0, requetes = 0, faites = 0;
+  for (let i = 0; i < aFaire.length && requetes < maxRequetes; i += LOT) {
+    const lot = aFaire.slice(i, i + LOT);
+    const entree = lot.map((o) => {
+      const d = String(o.description || '');
+      return { id: o.id, titre: o.intitule, texte: d.length > LONGUEUR ? d.slice(0, LONGUEUR).replace(/\s\S*$/, '') + ' […]' : d };
+    });
+    const corps = {
+      model: MODELES[modele], temperature: 0.2, response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: 'Tu traduis des annonces de stage et d’emploi en français naturel et clair, pour une étudiante française. Garde les noms propres (entreprises, hôtels, lieux, logiciels), les montants et les dates. Conserve les retours à la ligne et les listes (« - »). Ne résume pas, n’ajoute rien. Si un texte se termine par « […] », garde « […] » à la fin. Réponds uniquement en JSON : {"annonces":[{"id":"…","titre":"…","texte":"…"}]}, dans le même ordre.' },
+        { role: 'user', content: JSON.stringify({ annonces: entree }) },
+      ],
+    };
+    let r;
+    try {
+      requetes++;
+      r = await fetch('https://models.github.ai/inference/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${jeton}`, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(corps) });
+    } catch (e) { rapport.detail.push('réseau : ' + e.message); break; }
+    if (r.status === 429) { rapport.detail.push('limite gratuite du jour atteinte : la suite sera traduite demain'); break; }
+    if (!r.ok) {
+      const msg = (await r.text()).slice(0, 200);
+      if ((r.status === 400 || r.status === 404) && modele < MODELES.length - 1) { modele++; i -= LOT; continue; }
+      rapport.detail.push(`erreur ${r.status} : ${msg}`); break;
+    }
+    try {
+      const j = await r.json();
+      const rep = JSON.parse(j.choices?.[0]?.message?.content || '{}').annonces || [];
+      for (const t of rep) {
+        const o = lot.find((x) => x.id === t.id);
+        if (o && t.titre) { o.intituleFr = String(t.titre).trim(); o.descriptionFr = String(t.texte || '').trim(); faites++; }
+      }
+    } catch (e) { rapport.detail.push('réponse illisible : ' + e.message); }
+    await sleep(4500); // la limite gratuite est d'environ 15 requêtes par minute
+  }
+  rapport.offres = faites;
+  rapport.detail.unshift(`${faites} annonces traduites aujourd'hui (${MODELES[modele]})`);
+  const restantes = offres.filter((o) => !o.intituleFr && o.langue !== 'fr').length;
+  if (restantes) rapport.detail.push(`${restantes} encore à traduire (prochains passages)`);
+  console.log(rapport.detail.join(' · '));
+}
+
 /* ---------- Passage du jour ---------- */
 const fichier = new URL('../data/offres.json', import.meta.url);
 let ancien = null;
@@ -254,10 +403,31 @@ try {
     etat.EURES.repris = offres.length;
     sources.push('EURES (annonces de la veille)');
   } else {
-    console.log('Aucune annonce : fichier existant conservé.');
-    process.exit(0);
+    offres = [];
   }
 }
+
+// Workable, en plus d'EURES (en cas de panne, ses annonces de la veille sont gardées)
+try {
+  const wk = await workable();
+  const cle = (o) => `${norm(o.intitule)}|${norm(o.entreprise)}`;
+  const vus = new Set(offres.map(cle));
+  const nouvelles = wk.filter((o) => !vus.has(cle(o)));
+  if (!wk.length && ancien?.offres?.length) {
+    const hier = ancien.offres.filter((o) => o.source === 'Workable');
+    offres.push(...hier);
+    if (hier.length) etat.Workable = { detail: [`aucune réponse aujourd'hui : ${hier.length} annonces de la veille gardées`] };
+  } else offres.push(...nouvelles);
+  sources.push('Workable');
+} catch (e) {
+  console.error('Workable :', e.message);
+  etat.Workable = { erreur: e.message };
+  offres.push(...(ancien?.offres || []).filter((o) => o.source === 'Workable'));
+}
+if (ratees.length) etat['Recherches ratées'] = { detail: ratees.slice(0, 20) };
+if (!offres.length) { console.log('Aucune annonce : fichier existant conservé.'); process.exit(0); }
+
+offres = [...new Map(offres.map((o) => [o.id, o])).values()]; // une seule fois chaque annonce
 
 // Règles posées dans l'appli (« Ce que je ne veux plus voir »)
 const ex = config.exclusions || {};
@@ -273,6 +443,7 @@ offres = offres.filter((o) => {
 etat.Exclusions = { detail: [`${avant - offres.length} annonces non récupérées (règles posées dans l'appli)`] };
 
 offres.sort((a, b) => (b.dateCreation || '').localeCompare(a.dateCreation || ''));
+await traduire(offres, ancien);
 await mkdir(new URL('../data/', import.meta.url), { recursive: true });
 await writeFile(fichier, JSON.stringify({ genere: new Date().toISOString(), sources, etat, motsCles, pays, nombre: offres.length, offres }, null, 1));
 console.log(`${offres.length} offres écrites (${sources.join(' + ')})`);
