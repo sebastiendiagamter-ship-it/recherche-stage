@@ -90,12 +90,14 @@ const ANGLAIS = /\b(english|anglais|ingles|inglese|ingles)\b/;
 
 /* ---------- EURES ---------- */
 const enTete = { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'recherche-stage-perso (usage personnel, 1 passage par jour)' };
+// EURES range la Grèce sous « el » (code européen) : on envoie les deux codes
+const codesEures = (code) => (code === 'gr' || code === 'el' ? ['el', 'gr'] : [code]);
 async function chercher({ pays: code, motCle = '', offres = [], page = 1 }) {
   const corps = {
     resultsPerPage: 50, page, sortSearch: 'MOST_RECENT',
     keywords: motCle ? motsSignificatifs(motCle).map((k) => ({ keyword: k, specificSearchCode: 'EVERYWHERE' })) : [],
     publicationPeriod: null, occupationUris: [], skillUris: [], requiredExperienceCodes: [], positionScheduleCodes: [], sectorCodes: [],
-    educationAndQualificationLevelCodes: [], positionOfferingCodes: offres, locationCodes: [code], euresFlagCodes: [], otherBenefitsCodes: [],
+    educationAndQualificationLevelCodes: [], positionOfferingCodes: offres, locationCodes: codesEures(code), euresFlagCodes: [], otherBenefitsCodes: [],
     requiredLanguages: [], minNumberPost: null, sessionId: 'recherche-stage-' + Date.now(),
   };
   for (let essai = 0; essai < 3; essai++) {
@@ -132,7 +134,7 @@ async function eures() {
       const mots = motsSignificatifs(m);
       if (!mots.length) continue;
       for (let page = 1; page <= pagesEte; page++) {
-        const j = await chercher({ pays: p.code, motCle: m, offres: ['seasonal', 'temporary', 'contract', 'internship'], page });
+        const j = await chercher({ pays: p.code, motCle: m, offres: [], page });
         const lot = j.jvs || [];
         let recentes = 0;
         for (const x of lot) {
