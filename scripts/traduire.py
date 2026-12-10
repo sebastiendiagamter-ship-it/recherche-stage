@@ -16,7 +16,9 @@ FICHIER = RACINE / 'data' / 'offres.json'
 config = json.loads((RACINE / 'config.json').read_text(encoding='utf-8'))
 MINUTES = float(config.get('traductionMinutes', 25))
 LONGUEUR = int(config.get('traductionLongueur', 2500))
-LANGUES = ['en', 'es', 'it', 'el', 'pt']  # langues d'origine prises en charge (pivot par l'anglais)
+VERSION = 2  # à augmenter quand le traducteur change : les annonces déjà traduites seront refaites
+# Langues d'origine prises en charge (pivot par l'anglais) ; un modèle absent de l'index Argos est simplement ignoré
+LANGUES = ['en', 'es', 'it', 'el', 'pt', 'de', 'nl', 'pl', 'sv', 'da', 'fi', 'cs', 'sk', 'hu', 'ro', 'bg', 'et', 'lv', 'lt', 'sl', 'hr', 'nb']
 
 essai = int(sys.argv[sys.argv.index('--essai') + 1]) if '--essai' in sys.argv else 0
 debut = time.time()
@@ -43,9 +45,19 @@ def langue_de(o):
         from langdetect import detect, DetectorFactory
         DetectorFactory.seed = 0
         l = detect(texte)[:2]
+        l = {'no': 'nb'}.get(l, l)
     except Exception:
         l = (o.get('langue') or 'en').lower()[:2]
     return l if l in LANGUES or l == 'fr' else 'en'
+
+GENRE = re.compile(r'\s*\((?:[mwfdhx]\s*/\s*){2,3}[mwfdhx]?\*?\)|\s*\b[mwfd]/[mwfd]/[mwfdx]\b', re.I)
+
+def titre_propre(t):
+    t = GENRE.sub('', t or '').strip()
+    lettres = [c for c in t if c.isalpha()]
+    if lettres and sum(c.isupper() for c in lettres) / len(lettres) > 0.8:
+        t = t.lower()  # « PERIODISTAS » est mal compris en majuscules
+    return t
 
 def couper(texte):
     if len(texte) <= LONGUEUR:
@@ -79,11 +91,8 @@ def main():
     rapport = etat.setdefault('Traduction', {'offres': 0, 'detail': []})
     # À traduire : les annonces sans traduction, et celles traduites depuis une langue mal identifiée
     for o in offres:
-        if o.get('intituleFr') and 'langueTrad' not in o:
-            if langue_de(o) != ((o.get('langue') or 'en')[:2] if (o.get('langue') or 'en')[:2] in LANGUES else 'en'):
-                o.pop('intituleFr', None); o.pop('descriptionFr', None)
-            else:
-                o['langueTrad'] = langue_de(o)
+        if o.get('intituleFr') and o.get('version') != VERSION:
+            o.pop('intituleFr', None); o.pop('descriptionFr', None)  # traducteur amélioré depuis : on refait
     a_faire = [o for o in offres if not o.get('intituleFr') and (o.get('langue') or '')[:2] != 'fr' and not o.get('exemple')]
     a_faire.sort(key=lambda o: (o.get('typeContrat') != 'STAGE', ''.join(chr(255 - ord(c)) for c in (o.get('dateCreation') or ''))))
     if essai:
@@ -103,8 +112,10 @@ def main():
             francaises += 1
             continue
         try:
-            o['intituleFr'] = propre(trad.translate(o.get('intitule', ''), src, 'fr'))
+            tf = propre(trad.translate(titre_propre(o.get('intitule', '')), src, 'fr'))
+            o['intituleFr'] = tf[:1].upper() + tf[1:]
             o['langueTrad'] = src
+            o['version'] = VERSION
             desc, coupee = couper(str(o.get('description') or ''))
             fr = traduire_texte(desc, src)
             if coupee:

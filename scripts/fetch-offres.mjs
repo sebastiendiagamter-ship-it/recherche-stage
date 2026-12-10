@@ -138,6 +138,8 @@ async function eures() {
       for (const x of lot) {
         if ((x.creationDate || 0) < limite) continue;
         if (!dansDomaine(x)) continue;
+        // le domaine doit être dans l'intitulé (sinon : stages d'ingénierie, de RH… qui citent juste « sales » dans le texte)
+        if (HORS_SUJET.test(x.title) || !(DOMAINE_TITRE.test(x.title) || motsCles.some((m) => contientMots(x.title, motsSignificatifs(m))))) continue;
         if (!gardees.has(x.id)) { gardees.set(x.id, { brut: x, type: 'stage' }); nStages++; }
       }
       if (lot.length < 50) break;
@@ -237,7 +239,7 @@ const NOMS_ANGLAIS = { mt: 'Malta', gr: 'Greece', es: 'Spain', cy: 'Cyprus', ie:
 // Mots d'un intitulé de stage, en évitant « internal », « international »…
 const MOT_STAGE = /\b(intern|interns|internship|internships|trainee|trainees|traineeship|stagiaire|stage|praktikant|praktikum|practicas|prácticas|becario|becaria|tirocinio|tirocinante|stagista|estagio|estágio|estagiario|estagiário)\b/i;
 const HOTELLERIE = /\b(hotel|hotels|resort|resorts|hospitality|tourism|villas?|suites)\b/i;
-const DOMAINE_TITRE = /\b(sales|marketing|communications?|social media|brand|digital|content|events?|pr|public relations|business development|commercial|customer|guest|front office|front desk|reception|receptionist|concierge|tourism|travel|hospitality|hotel|rooms division|revenue|e-?commerce|retail)\b/i;
+const DOMAINE_TITRE = /\b(sales|marketing|communications?|social media|brand|digital|content|events?|pr\b|public relations|business development|commercial|customer|guest|front office|front desk|reception|receptionist|concierge|tourism|travel|hospitality|hotel|rooms division|revenue|e-?commerce|retail|vendite|vendita|commerciale|comunicazione|turismo|accoglienza|ventas|comercial|comunicaci[oó]n|recepci[oó]n|vertrieb|verkauf|kommunikation|kundenservice|tourismus|hotellerie|verkoop|communicatie|klantenservice|vendas|comunica[cç][aã]o|πωλήσεων|μάρκετινγκ|sprzeda[zż]|forsaljning|försäljning|salg|myynti|prodej|obchod|értékesítés|vanzari|vânzări)/i;
 const HORS_SUJET = /\b(engineer|engineering|developer|software|technician|data scien|machine learning|\bai\b|lawyer|legal|accountant|accounting|audit|nurse|medical|chef|cook|pastry|kitchen|mechanic|electric|plumber|driver|warehouse|cleaner|housekeep|pest|laborator|pharma|construction|architect)\b/i;
 const TROP_HAUT = /\b(senior|manager|director|head|lead|chief|supervisor|principal|vp|vice president)\b/i;
 const DEBUTANT = /\b(junior|assistant|agent|associate|representative|coordinator|host|hostess|receptionist|ambassador|seasonal|summer|trainee|intern)\b/i;
@@ -337,7 +339,7 @@ function reprendreTraductions(offres, ancien) {
   let reprises = 0;
   for (const o of offres) {
     const a = deja.get(o.id);
-    if (a && a.intitule === o.intitule) { o.intituleFr = a.intituleFr; o.descriptionFr = a.descriptionFr; if (a.langueTrad) o.langueTrad = a.langueTrad; reprises++; }
+    if (a && a.intitule === o.intitule) { o.intituleFr = a.intituleFr; o.descriptionFr = a.descriptionFr; if (a.langueTrad) o.langueTrad = a.langueTrad; if (a.version) o.version = a.version; reprises++; }
   }
   etat.Traduction = { offres: 0, detail: [`${reprises} traductions reprises de la veille`] };
 }
