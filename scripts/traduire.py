@@ -95,8 +95,11 @@ def main():
             o.pop('intituleFr', None); o.pop('descriptionFr', None)  # traducteur amélioré depuis : on refait
     a_faire = [o for o in offres if not o.get('intituleFr') and (o.get('langue') or '')[:2] != 'fr' and not o.get('exemple')]
     a_faire.sort(key=lambda o: (o.get('typeContrat') != 'STAGE', ''.join(chr(255 - ord(c)) for c in (o.get('dateCreation') or ''))))
-    if essai:
-        a_faire = a_faire[:essai]
+    if essai:  # échantillon varié : 2 annonces par langue
+        par_langue = {}
+        for o in a_faire:
+            par_langue.setdefault(langue_de(o), []).append(o)
+        a_faire = [o for l in par_langue.values() for o in l[:2]][:essai]
     if not a_faire:
         print('Rien à traduire.')
         return
