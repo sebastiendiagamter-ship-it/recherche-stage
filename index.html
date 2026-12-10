@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mon stage d'été</title>
 <meta name="theme-color" content="#0E5E6F">
-<meta name="version-appli" content="20261210-075947">
+<meta name="version-appli" content="20261210-081652">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -320,9 +320,9 @@ const COLONNES = [
 ];
 const CONTRATS = { STAGE: 'Stage', SAI: 'Job d’été / saisonnier', CDD: 'Contrat court', CDI: 'CDI' };
 // Pays proposés (codes EURES). Le robot fouille ceux de config.json ; l'appli filtre sur ceux cochés dans Réglages.
-const PAYS_CONNUS = { mt: 'Malte', gr: 'Grèce', es: 'Espagne', cy: 'Chypre', ie: 'Irlande', pt: 'Portugal', hr: 'Croatie', it: 'Italie' };
-const DRAPEAUX = { mt: '🇲🇹', gr: '🇬🇷', es: '🇪🇸', cy: '🇨🇾', ie: '🇮🇪', pt: '🇵🇹', hr: '🇭🇷', it: '🇮🇹', gb: '🇬🇧', fr: '🇫🇷' };
-const PAYS_COORD = { mt: [35.9, 14.45], gr: [38.5, 23.5], es: [40.2, -3.7], cy: [35.0, 33.2], ie: [53.3, -7.8], pt: [39.6, -8.0], hr: [45.1, 15.5], it: [42.8, 12.5] };
+const PAYS_CONNUS = { mt: 'Malte', gr: 'Grèce', es: 'Espagne', cy: 'Chypre', ie: 'Irlande', pt: 'Portugal', hr: 'Croatie', it: 'Italie', nl: 'Pays-Bas', be: 'Belgique', lu: 'Luxembourg', de: 'Allemagne', at: 'Autriche', ch: 'Suisse', dk: 'Danemark', se: 'Suède', no: 'Norvège', fi: 'Finlande', is: 'Islande', ee: 'Estonie', lv: 'Lettonie', lt: 'Lituanie', pl: 'Pologne', cz: 'Tchéquie', sk: 'Slovaquie', hu: 'Hongrie', si: 'Slovénie', ro: 'Roumanie', bg: 'Bulgarie' };
+const DRAPEAUX = { mt: '🇲🇹', gr: '🇬🇷', es: '🇪🇸', cy: '🇨🇾', ie: '🇮🇪', pt: '🇵🇹', hr: '🇭🇷', it: '🇮🇹', gb: '🇬🇧', fr: '🇫🇷', nl: '🇳🇱', be: '🇧🇪', lu: '🇱🇺', de: '🇩🇪', at: '🇦🇹', ch: '🇨🇭', dk: '🇩🇰', se: '🇸🇪', no: '🇳🇴', fi: '🇫🇮', is: '🇮🇸', ee: '🇪🇪', lv: '🇱🇻', lt: '🇱🇹', pl: '🇵🇱', cz: '🇨🇿', sk: '🇸🇰', hu: '🇭🇺', si: '🇸🇮', ro: '🇷🇴', bg: '🇧🇬' };
+const PAYS_COORD = { mt: [35.9, 14.45], gr: [38.5, 23.5], es: [40.2, -3.7], cy: [35.0, 33.2], ie: [53.3, -7.8], pt: [39.6, -8.0], hr: [45.1, 15.5], it: [42.8, 12.5], nl: [52.2, 5.3], be: [50.6, 4.6], lu: [49.8, 6.1], de: [51.1, 10.4], at: [47.6, 14.1], ch: [46.8, 8.2], dk: [56.0, 9.5], se: [59.3, 15.0], no: [60.5, 8.5], fi: [61.9, 25.7], is: [64.9, -18.6], ee: [58.6, 25.0], lv: [56.9, 24.6], lt: [55.2, 23.9], pl: [52.1, 19.4], cz: [49.8, 15.5], sk: [48.7, 19.7], hu: [47.2, 19.5], si: [46.1, 14.9], ro: [45.9, 24.9], bg: [42.7, 25.5] };
 const paysDispo = () => { const l = { ...PAYS_CONNUS }; for (const p of META?.pays || []) if (p.code) l[p.code] = p.nom || l[p.code] || p.code.toUpperCase(); return l; };
 const nomPays = (c) => paysDispo()[c] || (c ? c.toUpperCase() : '');
 // Période du stage d'été (BUT TC) : 1 à 3 mois entre ces deux dates
@@ -447,8 +447,8 @@ function metiersRecherche() {
   if (choisis.length) return choisis.slice(0, 8);
   return S.profil.motsCles.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 8);
 }
-const INDEED_PAYS = { ie: ['ie.indeed.com/jobs', 'Ireland'], es: ['es.indeed.com/jobs', 'España'], gr: ['gr.indeed.com/jobs', 'Ελλάδα'], pt: ['pt.indeed.com/jobs', 'Portugal'], it: ['it.indeed.com/jobs', 'Italia'] };
-const LINKEDIN_PAYS = { mt: 'Malta', gr: 'Greece', es: 'Spain', cy: 'Cyprus', ie: 'Ireland', pt: 'Portugal', hr: 'Croatia', it: 'Italy' };
+const INDEED_PAYS = { ie: ['ie.indeed.com/jobs', 'Ireland'], es: ['es.indeed.com/jobs', 'España'], gr: ['gr.indeed.com/jobs', 'Ελλάδα'], pt: ['pt.indeed.com/jobs', 'Portugal'], it: ['it.indeed.com/jobs', 'Italia'], nl: ['nl.indeed.com/jobs', 'Nederland'], be: ['be.indeed.com/jobs', 'Belgique'], de: ['de.indeed.com/jobs', 'Deutschland'], at: ['at.indeed.com/jobs', 'Österreich'], ch: ['ch.indeed.com/jobs', 'Schweiz'], pl: ['pl.indeed.com/jobs', 'Polska'], se: ['se.indeed.com/jobs', 'Sverige'], dk: ['dk.indeed.com/jobs', 'Danmark'], lu: ['lu.indeed.com/jobs', 'Luxembourg'] };
+const LINKEDIN_PAYS = { mt: 'Malta', gr: 'Greece', es: 'Spain', cy: 'Cyprus', ie: 'Ireland', pt: 'Portugal', hr: 'Croatia', it: 'Italy', nl: 'Netherlands', be: 'Belgium', lu: 'Luxembourg', de: 'Germany', at: 'Austria', ch: 'Switzerland', dk: 'Denmark', se: 'Sweden', no: 'Norway', fi: 'Finland', is: 'Iceland', ee: 'Estonia', lv: 'Latvia', lt: 'Lithuania', pl: 'Poland', cz: 'Czechia', sk: 'Slovakia', hu: 'Hungary', si: 'Slovenia', ro: 'Romania', bg: 'Bulgaria' };
 function liensRecherche(q, code = paysChoisis()[0] || 'mt') {
   const e = encodeURIComponent, l = [];
   l.push(['LinkedIn', `https://www.linkedin.com/jobs/search/?keywords=${e(q + ' intern')}&location=${e(LINKEDIN_PAYS[code] || nomPays(code))}&f_E=1&sortBy=DD`]);

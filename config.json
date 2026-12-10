@@ -36,6 +36,90 @@
     {
       "code": "it",
       "nom": "Italie"
+    },
+    {
+      "code": "nl",
+      "nom": "Pays-Bas"
+    },
+    {
+      "code": "be",
+      "nom": "Belgique"
+    },
+    {
+      "code": "lu",
+      "nom": "Luxembourg"
+    },
+    {
+      "code": "de",
+      "nom": "Allemagne"
+    },
+    {
+      "code": "at",
+      "nom": "Autriche"
+    },
+    {
+      "code": "ch",
+      "nom": "Suisse"
+    },
+    {
+      "code": "dk",
+      "nom": "Danemark"
+    },
+    {
+      "code": "se",
+      "nom": "Suède"
+    },
+    {
+      "code": "no",
+      "nom": "Norvège"
+    },
+    {
+      "code": "fi",
+      "nom": "Finlande"
+    },
+    {
+      "code": "is",
+      "nom": "Islande"
+    },
+    {
+      "code": "ee",
+      "nom": "Estonie"
+    },
+    {
+      "code": "lv",
+      "nom": "Lettonie"
+    },
+    {
+      "code": "lt",
+      "nom": "Lituanie"
+    },
+    {
+      "code": "pl",
+      "nom": "Pologne"
+    },
+    {
+      "code": "cz",
+      "nom": "Tchéquie"
+    },
+    {
+      "code": "sk",
+      "nom": "Slovaquie"
+    },
+    {
+      "code": "hu",
+      "nom": "Hongrie"
+    },
+    {
+      "code": "si",
+      "nom": "Slovénie"
+    },
+    {
+      "code": "ro",
+      "nom": "Roumanie"
+    },
+    {
+      "code": "bg",
+      "nom": "Bulgarie"
     }
   ],
   "motsCles": [
@@ -58,7 +142,7 @@
   "publieeDepuis": 45,
   "pagesStages": 3,
   "pagesEte": 2,
-  "maxDetails": 450,
+  "maxDetails": 900,
   "exclusions": {
     "mots": [],
     "employeurs": [],

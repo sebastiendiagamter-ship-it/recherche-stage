@@ -36,6 +36,8 @@ const PAYS = {
   IT: ['Italie', 42.8, 12.5], NL: ['Pays-Bas', 52.2, 5.3], BE: ['Belgique', 50.6, 4.6], DE: ['Allemagne', 51.1, 10.4],
   AT: ['Autriche', 47.6, 14.1], SE: ['Suède', 59.3, 15.0], DK: ['Danemark', 56.0, 9.5], FI: ['Finlande', 61.9, 25.7],
   NO: ['Norvège', 60.5, 8.5], IS: ['Islande', 64.9, -18.6], LU: ['Luxembourg', 49.8, 6.1], CH: ['Suisse', 46.8, 8.2],
+  EE: ['Estonie', 58.6, 25.0], LV: ['Lettonie', 56.9, 24.6], LT: ['Lituanie', 55.2, 23.9], PL: ['Pologne', 52.1, 19.4], CZ: ['Tchéquie', 49.8, 15.5],
+  SK: ['Slovaquie', 48.7, 19.7], HU: ['Hongrie', 47.2, 19.5], SI: ['Slovénie', 46.1, 14.9], RO: ['Roumanie', 45.9, 24.9], BG: ['Bulgarie', 42.7, 25.5],
 };
 const REGIONS = {
   ES70: ['Îles Canaries', 28.3, -15.6], ES53: ['Îles Baléares', 39.6, 2.9], ES61: ['Andalousie', 37.4, -4.6], ES51: ['Catalogne', 41.8, 1.6],
@@ -231,7 +233,7 @@ function depuisEures(x, d, type) {
 
 /* ---------- WORKABLE (recherche publique de jobs.workable.com, sans clé) ----------
    Beaucoup d'hôtels grecs, chypriotes et maltais y publient leurs postes de stagiaire (« Trainee ») pour la saison. */
-const NOMS_ANGLAIS = { mt: 'Malta', gr: 'Greece', es: 'Spain', cy: 'Cyprus', ie: 'Ireland', pt: 'Portugal', hr: 'Croatia', it: 'Italy', nl: 'Netherlands', de: 'Germany', at: 'Austria', be: 'Belgium' };
+const NOMS_ANGLAIS = { mt: 'Malta', gr: 'Greece', es: 'Spain', cy: 'Cyprus', ie: 'Ireland', pt: 'Portugal', hr: 'Croatia', it: 'Italy', nl: 'Netherlands', be: 'Belgium', lu: 'Luxembourg', de: 'Germany', at: 'Austria', ch: 'Switzerland', dk: 'Denmark', se: 'Sweden', no: 'Norway', fi: 'Finland', is: 'Iceland', ee: 'Estonia', lv: 'Latvia', lt: 'Lithuania', pl: 'Poland', cz: 'Czechia', sk: 'Slovakia', hu: 'Hungary', si: 'Slovenia', ro: 'Romania', bg: 'Bulgaria' };
 // Mots d'un intitulé de stage, en évitant « internal », « international »…
 const MOT_STAGE = /\b(intern|interns|internship|internships|trainee|trainees|traineeship|stagiaire|stage|praktikant|praktikum|practicas|prácticas|becario|becaria|tirocinio|tirocinante|stagista|estagio|estágio|estagiario|estagiário)\b/i;
 const HOTELLERIE = /\b(hotel|hotels|resort|resorts|hospitality|tourism|villas?|suites)\b/i;

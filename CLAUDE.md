@@ -4,6 +4,7 @@ Copie adaptée de l'appli « Ma recherche d'emploi » de Claire (dépôt `recher
 
 - `index.html` : toute l'appli (HTML + CSS + JS vanilla, Leaflet via cdnjs). Pas de build.
 - **Clés de stockage distinctes de l'appli de Claire** (même domaine github.io, donc même localStorage) : `rechercheStage.v1`, `rechercheStage.appareil`, `rechercheStage.journalDev`, Gist `recherche-stage-charlotte.json`. Ne jamais revenir aux clés `rechercheEmploi.*`.
+- Pays : 29 pays européens dans `config.json` (UE sauf la France, + Norvège, Islande, Suisse) ; pour en ajouter un : config.json + tables `PAYS` / `NOMS_ANGLAIS` du robot et `PAYS_CONNUS` / `DRAPEAUX` / `PAYS_COORD` / `LINKEDIN_PAYS` de l'appli.
 - Zone : pas de cercle autour du domicile. `S.zone.pays` = pays cochés dans Réglages (vide = tous) ; `dansZone(o)` filtre sur `o.pays`. `dist` vaut toujours `null`. Les fonctions de carte de zone (`dessinerCarteZone`, `centrerAdresse`) restent dans le code mais ne sont plus appelées.
 - Contrats : `STAGE`, `SAI` (job d'été), `CDD` (contrat court), `CDI`. Score : bonus stage, `ete`, `remunere`, `loge`, `anglais` (drapeaux calculés par le robot).
 - Annonce qui n'est pas un stage : bandeau « propose-le en stage conventionné », et la consigne de lettre le demande aussi.
