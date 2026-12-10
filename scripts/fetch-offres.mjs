@@ -100,13 +100,16 @@ async function chercher({ pays: code, motCle = '', offres = [], page = 1 }) {
     educationAndQualificationLevelCodes: [], positionOfferingCodes: offres, locationCodes: codesEures(code), euresFlagCodes: [], otherBenefitsCodes: [],
     requiredLanguages: [], minNumberPost: null, sessionId: 'recherche-stage-' + Date.now(),
   };
-  for (let essai = 0; essai < 3; essai++) {
+  let dernier = '';
+  for (let essai = 0; essai < 4; essai++) {
     const r = await fetch('https://europa.eu/eures/api/jv-searchengine/public/jv-search/search', { method: 'POST', headers: enTete, body: JSON.stringify(corps) });
     if (r.ok) return r.json();
-    if (r.status < 500 && r.status !== 429) throw new Error(`EURES ${r.status} : ${(await r.text()).slice(0, 200)}`);
-    await sleep(5000 * (essai + 1));
+    dernier = `EURES ${r.status} : ${(await r.text()).slice(0, 200)}`;
+    // « RESOURCE_UNAVAILABLE » (400), 429 et 5xx sont passagers : on patiente puis on réessaie
+    if (r.status < 500 && r.status !== 429 && !/RESOURCE_UNAVAILABLE/.test(dernier)) break;
+    await sleep(8000 * (essai + 1));
   }
-  throw new Error('EURES ne répond pas');
+  throw new Error(dernier || 'EURES ne répond pas');
 }
 
 const etat = {};
@@ -114,12 +117,19 @@ const gardees = new Map(); // id -> { brut, type }
 const limite = Date.now() - joursMax * 864e5;
 const dansDomaine = (x) => !motsCles.length || motsCles.some((m) => { const mots = motsSignificatifs(m); return mots.length && (contientMots(x.title, mots) || contientMots(`${x.title} ${x.description || ''}`.slice(0, 3000), mots)); });
 
+const ratees = [];
+async function essayer(libelle, f) {
+  try { return await f(); } catch (e) { ratees.push(`${libelle} : ${e.message}`); console.log(`Recherche ratée (${libelle}) : ${e.message}`); await sleep(5000); return null; }
+}
+const paysEnPanne = new Set();
 async function eures() {
   for (const p of pays) {
-    let nStages = 0, nEte = 0;
+    let nStages = 0, nEte = 0, echecs = 0, essais = 0;
     // 1. Stages (positionOfferingCode = internship)
     for (let page = 1; page <= pagesStages; page++) {
-      const j = await chercher({ pays: p.code, offres: ['internship'], page });
+      essais++;
+      const j = await essayer(`${p.nom} stages p${page}`, () => chercher({ pays: p.code, offres: ['internship'], page }));
+      if (!j) { echecs++; break; }
       const lot = j.jvs || [];
       for (const x of lot) {
         if ((x.creationDate || 0) < limite) continue;
@@ -131,10 +141,13 @@ async function eures() {
     }
     // 2. Jobs d'été et contrats courts dans les domaines choisis (à proposer en stage)
     for (const m of motsCles) {
+      if (echecs >= 3) break; // pays indisponible aujourd'hui : inutile d'insister
       const mots = motsSignificatifs(m);
       if (!mots.length) continue;
       for (let page = 1; page <= pagesEte; page++) {
-        const j = await chercher({ pays: p.code, motCle: m, offres: [], page });
+        essais++;
+        const j = await essayer(`${p.nom} « ${m} » p${page}`, () => chercher({ pays: p.code, motCle: m, offres: [], page }));
+        if (!j) { echecs++; break; }
         const lot = j.jvs || [];
         let recentes = 0;
         for (const x of lot) {
@@ -144,11 +157,12 @@ async function eures() {
           if (!gardees.has(x.id)) { gardees.set(x.id, { brut: x, type: x.positionOfferingCode === 'internship' ? 'stage' : 'ete' }); nEte++; }
         }
         if (lot.length < 50 || !recentes) break;
-        await sleep(800);
+        await sleep(1200);
       }
-      await sleep(600);
+      await sleep(1000);
     }
-    etat[`EURES ${p.nom || p.code}`] = { offres: nStages + nEte, detail: [`${nStages} stages`, `${nEte} jobs d'été ou contrats courts`] };
+    if (echecs && echecs >= essais / 2) paysEnPanne.add(p.code);
+    etat[`EURES ${p.nom || p.code}`] = { offres: nStages + nEte, detail: [`${nStages} stages`, `${nEte} jobs d'été ou contrats courts`, ...(echecs ? [`${echecs} recherche${echecs > 1 ? 's' : ''} ratée${echecs > 1 ? 's' : ''} sur ${essais}`] : [])] };
     console.log(`EURES ${p.nom || p.code} : ${nStages} stages, ${nEte} jobs d'été`);
   }
   // Détail de chaque annonce (texte complet, lien de candidature, ville)
@@ -222,6 +236,15 @@ const sources = [];
 try {
   if (!pays.length) throw new Error('aucun pays dans config.json');
   offres = await eures();
+  if (!offres.length && ratees.length) throw new Error(ratees[0]);
+  // Pays en panne aujourd'hui : on garde leurs annonces de la veille
+  if (paysEnPanne.size && ancien?.offres?.length && !ancien.exemple) {
+    const ids = new Set(offres.map((o) => o.id));
+    const reprises = ancien.offres.filter((o) => paysEnPanne.has(o.pays) && !ids.has(o.id));
+    offres.push(...reprises);
+    for (const c of paysEnPanne) { const p = pays.find((x) => x.code === c); const e = etat[`EURES ${p?.nom || c}`]; if (e) e.repris = reprises.filter((o) => o.pays === c).length; }
+  }
+  if (ratees.length) etat['Recherches ratées'] = { detail: ratees.slice(0, 20) };
   sources.push('EURES');
 } catch (e) {
   console.error('EURES :', e.message);
