@@ -22,6 +22,8 @@ jobs:
           node-version: '20'
       - name: Récupérer les stages à l'étranger (EURES, Workable)
         run: node scripts/fetch-offres.mjs
+      - name: Enregistrer les annonces (visibles tout de suite dans l'appli)
+        run: bash scripts/enregistrer.sh "Stages du $(date +%F)"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -39,19 +41,5 @@ jobs:
           pip install --quiet argostranslate langdetect
       - name: Traduire les nouvelles annonces en français
         run: python3 scripts/traduire.py
-      - name: Enregistrer si changement
-        run: |
-          git config user.name "offres-bot"
-          git config user.email "offres-bot@users.noreply.github.com"
-          rm -rf /tmp/data-nouveau && cp -r data /tmp/data-nouveau
-          for essai in 1 2 3; do
-            git fetch -q origin main
-            git reset -q --hard origin/main
-            cp -r /tmp/data-nouveau/. data/
-            git add data/
-            if git diff --cached --quiet; then echo "Rien de nouveau."; exit 0; fi
-            git commit -q -m "Stages du $(date +%F)"
-            if git push -q origin HEAD:main; then exit 0; fi
-            echo "Envoi refusé (essai $essai), nouvel essai…"; sleep 10
-          done
-          exit 1
+      - name: Enregistrer les annonces traduites
+        run: bash scripts/enregistrer.sh "Stages du $(date +%F) (traduits)"
