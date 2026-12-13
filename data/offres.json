@@ -1,5 +1,5 @@
 {
- "genere": "2026-12-12T06:48:19.379Z",
+ "genere": "2026-12-13T07:23:30.465Z",
  "sources": [
   "EURES",
   "Workable"
@@ -72,9 +72,9 @@
    ]
   },
   "EURES Allemagne": {
-   "offres": 31,
+   "offres": 30,
    "detail": [
-    "31 stages"
+    "30 stages"
    ]
   },
   "EURES Autriche": {
@@ -359,9 +359,8 @@
    ]
   },
   "Traduction": {
-   "offres": 1,
+   "offres": 0,
    "detail": [
-    "1 annonces traduites aujourd'hui (Argos Translate, en 0 min)",
     "116 traductions reprises de la veille"
    ]
   }
@@ -501,7 +500,7 @@
    "nom": "Bulgarie"
   }
  ],
- "nombre": 118,
+ "nombre": 117,
  "offres": [
   {
    "id": "EUNjI1NGMxMWQtZjRiNS01NDU4LWUwNjMtNjg5M2IyMGE0YTY0IDQy",
@@ -534,9 +533,9 @@
    "dateActualisation": "2026-12-11T03:14:14.543Z",
    "url": "https://europa.eu/eures/portal/jv-se/jv-details/NjI1NGMxMWQtZjRiNS01NDU4LWUwNjMtNjg5M2IyMGE0YTY0IDQy?lang=fr",
    "intituleFr": "Stage Marketing créatif et design numérique",
+   "descriptionFr": "Voyez-vous directement quand un site Web peut être meilleur, un design n'est pas juste ou un message peut être transmis plus fortement? Avez-vous un sens du design, aimez-vous faire du contenu et aimez-vous expérimenter avec l'IA ? Alors nous avons un grand défi pour vous à TSF! Nous développons des logiciels intelligents pour le recrutement et l'embauche. Nos solutions sont utilisées quotidiennement par des centaines d'organisations. Nous en sommes fiers. En même temps, nous croyons que notre apparence et notre communication peuvent montrer encore mieux ce que nous avons. Et nous pourrions vraiment utiliser votre créativité. Votre défi Chez TSF, nous voulons porter notre marketing et notre communication à un niveau plus élevé. Plus professionnel, plus moderne, plus reconnaissable et particulièrement attrayant pour nos groupes cibles. Pensez à une apparence visuelle plus forte, un meilleur contenu, un site Web plus convivial et des campagnes créatives qui véhiculent vraiment quelque chose. C'est pourquoi nous ne cherchons pas un stagiaire qui fait juste des messages sur les médias sociaux. Nous cherchons quelqu'un qui jette un regard neuf sur notre communication, voit des opportunités et aime vraiment élaborer des idées. Vous avez beaucoup d'espace à faire, à améliorer et à expérimenter avec des outils modernes comme Claude. Tu vas faire quoi ? Vous travaillez en étroite collaboration avec notre équipe marketing et de vente (5 personnes). Ensemble, nous verrons où votre créativité peut faire la plus grande différence. Vous êtes entre autres concernés par: Design & communication visuelle Vous aidez à professionnaliser notre look. Vous concevez des visuels, des présentations et d'autres moyens de communication. Vous pensez à la façon dont nous pouvons appliquer notre identité d'entreprise de façon plus cohérente et plus attrayante. Site web & UX/ UI Vous regardez de manière critique le regard et la convivialité de notre site Web. Vous pensez à la façon dont nous pouvons mieux informer et encourager les visiteurs à nous contacter. Vous aidez à améliorer les pages dans WordPress visuellement et le contenu. Création de contenu Vous écrivez et améliorez des textes pour notre site Web, LinkedIn, newsletters et campagnes. Vous traduisez nos solutions et nos histoires de clients en contenu compréhensible et attrayant. Vous combinez texte et image pour transmettre plus fortement notre message. AI & créativité Vous travaillez avec des outils d'IA tels que Claude pour la création de contenu, la conception et les applications numériques. Vous étudierez comment l'IA peut aider à développer des concepts et des conceptions créatives. Vous découvrez de nouvelles possibilités et les traduisez en béton\n\n[…] (Traduction du début de l'annonce : le texte complet est dans la version d'origine.)",
    "langueTrad": "nl",
-   "version": 3,
-   "descriptionFr": "Voyez-vous directement quand un site Web peut être meilleur, un design n'est pas juste ou un message peut être transmis plus fortement? Avez-vous un sens du design, aimez-vous faire du contenu et aimez-vous expérimenter avec l'IA ? Alors nous avons un grand défi pour vous à TSF! Nous développons des logiciels intelligents pour le recrutement et l'embauche. Nos solutions sont utilisées quotidiennement par des centaines d'organisations. Nous en sommes fiers. En même temps, nous croyons que notre apparence et notre communication peuvent montrer encore mieux ce que nous avons. Et nous pourrions vraiment utiliser votre créativité. Votre défi Chez TSF, nous voulons porter notre marketing et notre communication à un niveau plus élevé. Plus professionnel, plus moderne, plus reconnaissable et particulièrement attrayant pour nos groupes cibles. Pensez à une apparence visuelle plus forte, un meilleur contenu, un site Web plus convivial et des campagnes créatives qui véhiculent vraiment quelque chose. C'est pourquoi nous ne cherchons pas un stagiaire qui fait juste des messages sur les médias sociaux. Nous cherchons quelqu'un qui jette un regard neuf sur notre communication, voit des opportunités et aime vraiment élaborer des idées. Vous avez beaucoup d'espace à faire, à améliorer et à expérimenter avec des outils modernes comme Claude. Tu vas faire quoi ? Vous travaillez en étroite collaboration avec notre équipe marketing et de vente (5 personnes). Ensemble, nous verrons où votre créativité peut faire la plus grande différence. Vous êtes entre autres concernés par: Design & communication visuelle Vous aidez à professionnaliser notre look. Vous concevez des visuels, des présentations et d'autres moyens de communication. Vous pensez à la façon dont nous pouvons appliquer notre identité d'entreprise de façon plus cohérente et plus attrayante. Site web & UX/ UI Vous regardez de manière critique le regard et la convivialité de notre site Web. Vous pensez à la façon dont nous pouvons mieux informer et encourager les visiteurs à nous contacter. Vous aidez à améliorer les pages dans WordPress visuellement et le contenu. Création de contenu Vous écrivez et améliorez des textes pour notre site Web, LinkedIn, newsletters et campagnes. Vous traduisez nos solutions et nos histoires de clients en contenu compréhensible et attrayant. Vous combinez texte et image pour transmettre plus fortement notre message. AI & créativité Vous travaillez avec des outils d'IA tels que Claude pour la création de contenu, la conception et les applications numériques. Vous étudierez comment l'IA peut aider à développer des concepts et des conceptions créatives. Vous découvrez de nouvelles possibilités et les traduisez en béton\n\n[…] (Traduction du début de l'annonce : le texte complet est dans la version d'origine.)"
+   "version": 3
   },
   {
    "id": "WK2404165f-b73f-4841-a53d-384ffb154596",
@@ -3682,41 +3681,6 @@
    "intituleFr": "Spa Trainee - Elix, Parga, Saison 2027",
    "descriptionFr": "Mar-Bella Collection est un groupe d'accueil de cinq hôtels de luxe cinq étoiles primés, situés dans des endroits exceptionnels à travers la Grèce. La collection comprend MarBella, Nido – un membre réservé aux adultes des Small Luxury Hotels of the World – et Avali, tous situés à Corfou, ainsi qu'Elix, face à un paysage de beauté naturelle exceptionnelle à Karavostasi, Thesprotia. Le dernier ajout, Cayo Exclusive Resort & Spa, amène la Collection à Elounda, en Crète, face à la beauté unique du littoral crétois.\nPrêt à trouver ta place avec nous ?\nPour la saison 2027, nous recherchons un Spa Trainee passionné pour rejoindre l'équipe de Spa à MarBella Corfu.\nLe rôle\nEn tant que stagiaire du Spa, vous soutiendrez le fonctionnement quotidien du Spa tout en acquérant une expérience pratique dans les soins aux clients, la coordination des rendez-vous et les normes professionnelles d'un environnement de bien-être de luxe.\nUn jour dans le travail\nUne expérience de spa mémorable est construite sur le calme, le soin et l'attention réfléchie à chaque invité.\nVoici à quoi pourrait ressembler une journée typique au MarBella Spa :\n- Vous aidez l'équipe de Spa dans le fonctionnement quotidien du département.\n- Vous supportez les réservations de rendez-vous et vous aidez à répondre aux besoins des clients.\n- Vous contribuez à ce que le Spa reste propre, organisé et bien rempli de produits et de fournitures.\nProfil recherché\nC'est toi ?\nCompétences essentielles:\n- Une passion pour l'hospitalité et un désir de travailler dans l'industrie du spa.\n- Excellentes compétences en communication et en relations interpersonnelles.\n- Volonté d'apprendre et de recevoir une formation aux nouvelles compétences et techniques.\nAvantages\nCe que nous vous offrons\n- Rémunération de stage compétitive.\n- Hébergement dans le logement du personnel.\n- Des repas quotidiens.\n- Transport entre le logement du personnel et l'hôtel.\n- Uniformes fournis par l'entreprise.\n- Formation et mentorat structurés en cours d'emploi par des professionnels expérimentés du spa et du bien-être.\n- Une expérience pratique précieuse dans un environnement hôtelier de luxe.\n- Possibilités d'emploi futur et de développement de carrière au sein de la collection MarBella.\nChez Mar-Bella Collection, nous croyons que l'hospitalité exceptionnelle commence par des personnes qui se sentent valorisées, soutenues et habilitées à grandir.\nBien sûr. Soyez vous-même, grandissez ensemble.\nPrêt à grandir avec nous ? Rejoignez l'équipe Spa de MarBella Corfu pour la saison 2027 et faites partie de la famille Mar-Bella Collection.",
    "langueTrad": "en",
-   "version": 3
-  },
-  {
-   "id": "EUMjA4NjctOTc5NzEzNzQxLVMgMQ",
-   "source": "EURES",
-   "intitule": "(Pflicht-)praktikum Customer Service (m/w/d) - REF3026B (Kundendienstberater/in)",
-   "description": "UnternehmensbeschreibungContinental ist ein führender Reifenhersteller und Industriespezialist. Das 1871 gegründete Unternehmen erzielte 2025 einen Umsatz von 19,7 Milliarden Euro und beschäftigt aktuell rund 78.000 Mitarbeiterinnen und Mitarbeiter in 54 Ländern und Märkten.ContiTech zählt zu den weltweit führenden Materialexperten für industrielle Anwendungen. Für seine Kunden bietet der Continental-Unternehmensbereich zuverlässige, sichere, komfortable und werkstoffübergreifende Industrie- sowie Servicelösungen im Agrarbereich, auf Schiene und Straße, in der Luft, über und unter Tage, im industriellen Umfeld sowie für die Lebensmittel- und Möbelbranche. Mit rund 20.000 Mitarbeiterinnen und Mitarbeitern (Stand März 2026) an mehr als 60 Standorten weltweit und einem Umsatz von rund 6,0 Milliarden Euro (2025) ist der globale Industriepartner mit Schwerpunkten in Asien, Europa, Nord- und Südamerika aktiv.Stellenbeschreibung- Unterstützung des Teams im operativen Tagesgeschäft der Auftragsabwicklung- Mitarbeit beim Aufbau und der Weiterentwicklung von Teamstrukturen und Prozessen- Erstellung und Pflege von Dokumentationen und Arbeitsanweisungen- Aufbereitung und Pflege von Daten sowie Unterstützung bei Auswertungen in Excel- Zusammenarbeit mit internen Schnittstellen und Unterstützung bei organisatorischen Aufgaben- Mitwirkung an der kontinuierlichen Verbesserung von AbläufenQualifikationen- Studierende (m/w/d) der Studienrichtungen Betriebswirtschaftslehre, Wirtschaftsingenieurwesen, Supply Chain Management, Logistik oder vergleichbar- Erste Vorkenntnisse in den Bereichen Customer Service, Auftragsabwicklung oder Supply Chain wünschenswert- Sicherer Umgang mit gängigen MS-Office-Anwendungen, insbesondere Word und Excel- Programmierkenntnisse sind von Vorteil- Sehr gute Deutsch- und gute Englischkenntnisse in Wort und Schrift- Teamfähigkeit sowie eine selbstständige, strukturierte und sorgfältige ArbeitsweiseZusätzliche InformationenDas Wohl unserer Mitarbeitenden liegt uns am Herzen. Deshalb bieten wir spannende berufliche Perspektiven und unterstützen Sie bei einer ausgewogenen Work-Life-Balance durch Zusatzleistungen, wie:- Fortbildungsmöglichkeiten- Mobile und flexible Arbeitsmodelle- und noch vieles mehr...Haben wir Sie neugierig gemacht? Hier finden Sie weitere Infos. (https://www.continental.com/de/karriere/arbeiten-bei-continental/was-wir-bieten/)Vielfalt, Inklusion und Zugehörigkeit (https://www.continental.com/de/karriere/arbeiten-bei-continental/ihr-arbeitgeber/diversity/) sind uns wichtig und machen uns als Unternehmen stark und erfolgreich. Wir bieten allen Chancengleichheit – unabhängig von Alter, Geschlecht, Nationalität, kultureller Herkunft, Behinderung, Religion, Weltanschauung oder sexueller Orientierung.Sie wollen mit uns Gas geben? Starten Sie durch und bewerben Sie sich jetzt!",
-   "entreprise": "ContiTech Deutschland GmbH",
-   "entrepriseDescription": "",
-   "entrepriseUrl": "http://www.contitech.de",
-   "pays": "de",
-   "paysNom": "Allemagne",
-   "region": "",
-   "lieu": "Herbolzheim, Breisgau, Allemagne",
-   "lat": 50.990686274509805,
-   "lng": 10.510490196078432,
-   "zoneLarge": false,
-   "typeContrat": "STAGE",
-   "typeContratLibelle": "Stage",
-   "dureeTravail": "Temps plein",
-   "salaire": "",
-   "experience": "",
-   "metier": "",
-   "langue": "de",
-   "ete": false,
-   "loge": false,
-   "remunere": false,
-   "anglais": false,
-   "courriel": "",
-   "dateCreation": "2026-10-28T23:06:31.027Z",
-   "dateActualisation": "2026-12-10T22:37:57.409Z",
-   "url": "https://easyapply.jobs/r/VJu8KQV27v9aUV1H6ptL",
-   "intituleFr": "(obligatoire) service à la clientèle interne - REF3026B (consultant en service à la clientèle)",
-   "descriptionFr": "Continental est un fabricant de pneus de premier plan et spécialiste de l'industrie. Fondée en 1871, l'entreprise a réalisé un chiffre d'affaires de 19,7 milliards d'euros en 2025 et emploie actuellement environ 78 000 personnes dans 54 pays et marchés. ContiTech est l'un des experts mondiaux en matériaux pour les applications industrielles. Pour ses clients, la division Continental propose des solutions industrielles et de services fiables, sûres, confortables et multi-matériaux dans le secteur agricole, sur rail et sur route, dans l'air, au-dessus et sous terre, dans l'environnement industriel ainsi que pour l'industrie alimentaire et du mobilier. Avec environ 20 000 employés (en mars 2026) dans plus de 60 sites dans le monde et un chiffre d'affaires d'environ 6,0 milliards d'euros (2025), le partenaire industriel mondial est actif en Asie, en Europe, en Amérique du Nord et du Sud. Description de travail - Soutien de l'équipe dans les activités opérationnelles quotidiennes de traitement des commandes - Collaboration à l'établissement et au développement des structures et des processus d'équipe - Création et maintenance de la documentation et des instructions de travail - Préparation et maintenance des données ainsi que soutien dans les évaluations en Excel - Coopération avec les interfaces internes et soutien dans les tâches organisationnelles - Qualifications - Étudiants (m/f/d) des domaines d'études Administration des affaires, Ingénierie des affaires, Gestion de la chaîne d'approvisionnement, Logistique ou comparable - Première connaissance préalable dans les domaines du service à la clientèle, du traitement des commandes ou de la chaîne d'approvisionnement souhaitable - Traitement sécurisé des applications communes de bureau MS, en particulier les compétences de programmation Word et Excel sont d'un avantage - Très bonnes compétences en allemand et en anglais dans les compétences de l'équipe de rédaction ainsi qu'une méthode de travail indépendante, structurée et prudente. C'est pourquoi nous offrons des perspectives de carrière passionnantes et vous accompagnons avec un équilibre entre le travail et la vie personnelle grâce à des services supplémentaires, tels que: - possibilités de formation - modèles de travail mobiles et flexibles - et bien plus encore... On vous a rendu curieux ? Vous trouverez ici plus d'informations. (https://www.continental.com/fr/career/work-at-continental/ what-we-offer/)Diversité, inclusion et appartenance\n\n[…] (Traduction du début de l'annonce : le texte complet est dans la version d'origine.)",
-   "langueTrad": "de",
    "version": 3
   },
   {
